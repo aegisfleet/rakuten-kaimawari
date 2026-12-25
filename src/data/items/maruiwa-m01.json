@@ -1,0 +1,28 @@
+{
+  "id": "maruiwa-m01",
+  "title": "マルイワ食品 ふりかけ 5種類セット（個包装・メール便）",
+  "price": 1000,
+  "freeShipping": true,
+  "category": "food",
+  "tags": ["1000円ポッキリ", "メール便", "ふりかけ"],
+  "shopId": "maruiwa",
+  "shopName": "マルイワ食品 楽天市場店",
+  "shopUrl": "https://www.rakuten.co.jp/maruiwa",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b785006.234e9eee.5b785007.31057d4e/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmaruiwa%2Fm01%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/TCAxjC",
+  "imageUrl": "https://hbb.afl.rakuten.co.jp/hgb/5b785006.234e9eee.5b785007.31057d4e/?me_id=1385266&item_id=10000208&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fmaruiwa%2Fcabinet%2Fbiiino%2Fitem%2Fmain-image%2F20260116123424_1.jpg%3F_ex%3D240x240&s=240x240&t=picttext",
+  "commissionRate": 20.0,
+  "summary": "お弁当や毎日の食卓に便利な5種類の個包装ふりかけ詰め合わせ。レビュー1,400件超・メール便送料無料1,000円。",
+  "unitPrice": "1種あたり200円",
+  "verdict": "食べ比べできて常温保存もOK。レビュー実績が厚く1,000円ポッキリで店舗数を埋めやすい厳選食品枠。",
+  "score": 86,
+  "scoreBreakdown": {
+    "costPerformance": 25,
+    "efficiency": 25,
+    "review": 17,
+    "practicality": 13,
+    "bonus": 6
+  },
+  "priceCheckedAt": "2026-12-25",
+  "status": "active"
+}
