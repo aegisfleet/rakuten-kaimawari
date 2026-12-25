@@ -49,9 +49,13 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     id="fav-empty"
     class="hidden bg-surface rounded-2xl border border-border py-14 px-6 text-center"
   >
-    <div class="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-500 inline-flex items-center justify-center mb-3">
-      <Icon name="heart" class="w-6 h-6" />
-    </div>
+    <img
+      src={`${base}/pochi-shopping.webp`}
+      alt="お買い物をする柴犬ポち"
+      width="72"
+      height="72"
+      class="w-16 h-16 mx-auto mb-3 object-contain opacity-90"
+    />
     <h2 class="text-base font-bold text-ink mb-1">まだお気に入りがありません</h2>
     <p class="text-xs text-ink-muted mb-5 max-w-sm mx-auto leading-relaxed">
       商品カードのハートボタン（♥）を押すと、いつでもここにストックして比較したり買いまわり候補に追加できます。

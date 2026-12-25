@@ -26,7 +26,9 @@ const {
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://aegisfleet.github.io';
 const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://aegisfleet.github.io').toString();
-const resolvedOgImage = ogImage ?? `${siteOrigin}${base}/pochi-shopping.webp`;
+const isDefaultOgImage = !ogImage;
+const resolvedOgImage = ogImage ?? `${siteOrigin}${base}/og-image.png`;
+const twitterCard = isDefaultOgImage ? 'summary_large_image' : 'summary';
 const pathname = Astro.url.pathname;
 const isFavPage = pathname.includes('/favorites');
 const isHome = pathname === `${base}/` || pathname === `${base}` || pathname === '/';
@@ -40,7 +42,12 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="canonical" href={canonicalUrl} />
-    <link rel="icon" type="image/webp" href={`${base}/pochi-shopping.webp`} />
+    <link rel="icon" href={`${base}/favicon.ico`} sizes="any" />
+    <link rel="icon" type="image/png" sizes="32x32" href={`${base}/favicon-32x32.png`} />
+    <link rel="icon" type="image/webp" href={`${base}/pochi-face.webp`} />
+    <link rel="apple-touch-icon" sizes="180x180" href={`${base}/apple-touch-icon.png`} />
+    <link rel="manifest" href={`${base}/site.webmanifest`} />
+    <meta name="theme-color" content="#bf0000" />
     <link rel="alternate" type="text/plain" title="llms.txt" href={`${siteOrigin}${base}/llms.txt`} />
     <link rel="alternate" type="application/json" title="Catalog JSON" href={`${siteOrigin}${base}/items.json`} />
     {markdownUrl && (
@@ -54,8 +61,16 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={resolvedOgImage} />
+    {isDefaultOgImage && (
+      <>
+        <meta property="og:image:type" content="image/png" />
+        <meta property="og:image:width" content="1200" />
+        <meta property="og:image:height" content="630" />
+        <meta property="og:image:alt" content="ポちの楽天買いまわりお買い得カタログ" />
+      </>
+    )}
     <meta property="og:locale" content="ja_JP" />
-    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:card" content={twitterCard} />
     <meta name="twitter:title" content={title} />
     <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={resolvedOgImage} />
@@ -105,11 +120,11 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
       <div class="max-w-6xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
         <a href={`${base}/`} class="flex items-center gap-2.5 group min-w-0 shrink-0">
           <img
-            src={`${base}/pochi-shopping.webp`}
-            alt="ポちのお買い物マスコット"
+            src={`${base}/pochi-face.webp`}
+            alt="柴犬ポちのアイコン"
             width="40"
             height="40"
-            class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 rounded-full bg-pochi-soft p-0.5"
+            class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 rounded-full bg-pochi-soft p-0.5 ring-1 ring-amber-200/70 dark:ring-amber-500/25"
           />
           <div class="min-w-0">
             <p class="font-extrabold text-ink text-sm sm:text-base leading-tight group-hover:text-brand-text transition-colors truncate">

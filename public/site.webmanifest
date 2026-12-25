@@ -1,0 +1,21 @@
+{
+  "name": "ポちの楽天買いまわりお買い得カタログ",
+  "short_name": "ポちの買いまわり",
+  "start_url": "/rakuten-kaimawari/",
+  "scope": "/rakuten-kaimawari/",
+  "display": "standalone",
+  "background_color": "#faf9f7",
+  "theme_color": "#bf0000",
+  "icons": [
+    {
+      "src": "/rakuten-kaimawari/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/rakuten-kaimawari/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
