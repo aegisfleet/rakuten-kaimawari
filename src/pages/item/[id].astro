@@ -110,6 +110,7 @@ const breakdownRows = [
   description={`${item.summary}（お買い得スコア${item.score}点・${item.unitPrice}）`}
   ogImage={item.imageUrl}
   ogType="article"
+  markdownUrl={`${siteOrigin}${base}/item/${item.id}.md`}
   jsonLd={jsonLd}
 >
   <nav aria-label="パンくずリスト" class="mb-4 flex items-center gap-1.5 text-xs text-ink-subtle flex-wrap">

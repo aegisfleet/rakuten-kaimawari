@@ -2,3 +2,8 @@ User-agent: *
 Allow: /
 
 Sitemap: https://aegisfleet.github.io/rakuten-kaimawari/sitemap-index.xml
+
+# AI Agent / LLM resources
+# llms.txt: https://aegisfleet.github.io/rakuten-kaimawari/llms.txt
+# llms-full.txt: https://aegisfleet.github.io/rakuten-kaimawari/llms-full.txt
+# JSON catalog: https://aegisfleet.github.io/rakuten-kaimawari/items.json
