@@ -1,0 +1,144 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ItemCard from '../components/ItemCard.astro';
+import ShopCounter from '../components/ShopCounter.astro';
+import categories from '../data/categories.json';
+
+const allEntries = await getCollection('items', ({ data }) => data.status === 'active');
+const items = allEntries.map((e) => e.data).sort((a, b) => b.score - a.score);
+---
+
+<BaseLayout>
+  <section class="mb-6 bg-white rounded-2xl border border-slate-200 p-5">
+    <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-2">
+      楽天ショップ買いまわり 1,000〜2,000円 お買い得カタログ
+    </h1>
+    <p class="text-sm text-slate-600 leading-relaxed">
+      「送料込み1,000円ポッキリ」の割高トラップを避けるため、実質単価・買いまわり効率・レビュー実績・実用性・還元上乗せの5軸（100点満点）で商品を採点しています。気になる商品をチェックすると下のバーで店舗数と合計金額を計算できます。
+    </p>
+  </section>
+
+  <section class="mb-6 flex flex-col gap-3">
+    <div class="flex flex-wrap gap-2" id="category-filters">
+      <button
+        type="button"
+        data-filter-category="all"
+        class="cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer"
+      >
+        すべて ({items.length})
+      </button>
+      {categories.map((cat) => {
+        const count = items.filter((i) => i.category === cat.slug).length;
+        return (
+          <button
+            type="button"
+            data-filter-category={cat.slug}
+            class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+          >
+            {cat.icon} {cat.name} ({count})
+          </button>
+        );
+      })}
+    </div>
+
+    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
+      <div class="flex flex-wrap items-center gap-2 text-xs">
+        <span class="font-semibold text-slate-500">価格帯:</span>
+        <select
+          id="price-filter"
+          class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium"
+        >
+          <option value="all">すべて（1,000〜2,000円）</option>
+          <option value="1000">1,000円ポッキリ</option>
+          <option value="1001-1500">1,001〜1,500円</option>
+          <option value="1501-2000">1,501〜2,000円</option>
+        </select>
+      </div>
+
+      <div class="flex items-center gap-2 text-xs">
+        <span class="font-semibold text-slate-500">並び替え:</span>
+        <select
+          id="sort-select"
+          class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium"
+        >
+          <option value="score-desc">お買い得スコア順</option>
+          <option value="price-asc">価格が安い順</option>
+          <option value="checked-desc">チェック日が新しい順</option>
+        </select>
+      </div>
+    </div>
+  </section>
+
+  <section id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+    {items.map((item) => <ItemCard item={item} />)}
+  </section>
+
+  <p id="empty-state" class="hidden text-center py-12 text-sm text-slate-500">
+    条件に一致する商品がまだ登録されていません。
+  </p>
+
+  <ShopCounter />
+</BaseLayout>
+
+<script>
+  let activeCategory = 'all';
+  const grid = document.getElementById('items-grid');
+  const emptyState = document.getElementById('empty-state');
+  const priceSelect = document.getElementById('price-filter') as HTMLSelectElement | null;
+  const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
+  const catButtons = document.querySelectorAll<HTMLButtonElement>('.cat-btn');
+
+  function applyFiltersAndSort() {
+    if (!grid) return;
+    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.item-card'));
+    const priceRange = priceSelect?.value ?? 'all';
+    const sortBy = sortSelect?.value ?? 'score-desc';
+
+    cards.sort((a, b) => {
+      if (sortBy === 'price-asc') {
+        return Number(a.dataset.price) - Number(b.dataset.price);
+      }
+      if (sortBy === 'checked-desc') {
+        return (b.dataset.checked ?? '').localeCompare(a.dataset.checked ?? '');
+      }
+      return Number(b.dataset.score) - Number(a.dataset.score);
+    });
+
+    let visibleCount = 0;
+    cards.forEach((card) => {
+      grid.appendChild(card);
+      const cat = card.dataset.category ?? '';
+      const price = Number(card.dataset.price ?? 0);
+
+      const matchCat = activeCategory === 'all' || cat === activeCategory;
+      let matchPrice = true;
+      if (priceRange === '1000') matchPrice = price === 1000;
+      else if (priceRange === '1001-1500') matchPrice = price >= 1001 && price <= 1500;
+      else if (priceRange === '1501-2000') matchPrice = price >= 1501 && price <= 2000;
+
+      const show = matchCat && matchPrice;
+      card.classList.toggle('hidden', !show);
+      if (show) visibleCount += 1;
+    });
+
+    emptyState?.classList.toggle('hidden', visibleCount > 0);
+  }
+
+  catButtons.forEach((btn) => {
+    btn.addEventListener('click', () => {
+      activeCategory = btn.dataset.filterCategory ?? 'all';
+      catButtons.forEach((b) => {
+        const isSelected = b === btn;
+        b.classList.toggle('bg-slate-900', isSelected);
+        b.classList.toggle('text-white', isSelected);
+        b.classList.toggle('bg-white', !isSelected);
+        b.classList.toggle('text-slate-700', !isSelected);
+      });
+      applyFiltersAndSort();
+    });
+  });
+
+  priceSelect?.addEventListener('change', applyFiltersAndSort);
+  sortSelect?.addEventListener('change', applyFiltersAndSort);
+</script>

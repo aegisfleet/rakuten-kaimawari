@@ -1,0 +1,28 @@
+{
+  "id": "marumifoods-shop-10000074",
+  "title": "ミックスナッツ 訳あり 7種 500g",
+  "price": 1000,
+  "freeShipping": true,
+  "category": "sweets",
+  "tags": ["1000円ポッキリ", "大容量", "おつまみ"],
+  "shopId": "marumifoods-shop",
+  "shopName": "あてめあて",
+  "shopUrl": "https://www.rakuten.co.jp/marumifoods-shop/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b7623a0.bc0fcc38.5b7623a1.90fd4ee0/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmarumifoods-shop%2F10000074%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hPWlgk",
+  "imageUrl": "https://hbb.afl.rakuten.co.jp/hgb/5b7623a0.bc0fcc38.5b7623a1.90fd4ee0/?me_id=1413188&item_id=10000113&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fmarumifoods-shop%2Fcabinet%2Fthumb%2F1074_thumb.jpg%3F_ex%3D240x240&s=240x240&t=picttext",
+  "commissionRate": 4.0,
+  "summary": "アーモンド・カシューナッツ・くるみ等にジャイアントコーンや落花生を加えた7種500gパック。",
+  "unitPrice": "100gあたり200円",
+  "verdict": "送料込み100g200円は高コスパ。落花生・ジャイアントコーン配合でボリューム重視の人向け。",
+  "score": 79,
+  "scoreBreakdown": {
+    "costPerformance": 25,
+    "efficiency": 24,
+    "review": 14,
+    "practicality": 13,
+    "bonus": 3
+  },
+  "priceCheckedAt": "2026-12-25",
+  "status": "active"
+}

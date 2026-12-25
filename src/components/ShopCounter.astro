@@ -1,0 +1,123 @@
+<div
+  id="shop-counter-bar"
+  class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur text-white border-t border-slate-700 shadow-lg"
+>
+  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-4 text-sm">
+      <div>
+        <span class="text-slate-400 text-xs block">買いまわり店舗数</span>
+        <span class="font-extrabold text-lg">
+          <span id="counter-shops">0</span>
+          <span class="text-xs font-normal text-slate-300"> / 10店舗</span>
+        </span>
+      </div>
+      <div class="h-7 w-px bg-slate-700"></div>
+      <div>
+        <span class="text-slate-400 text-xs block">合計金額（選択 <span id="counter-items">0</span>件）</span>
+        <span class="font-bold text-base">¥<span id="counter-total">0</span></span>
+      </div>
+      <span
+        id="counter-dup-warning"
+        class="hidden text-xs bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-full"
+      >
+        同一ショップの重複あり
+      </span>
+    </div>
+
+    <button
+      id="counter-clear-btn"
+      type="button"
+      class="text-xs px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
+    >
+      選択をクリア
+    </button>
+  </div>
+</div>
+
+<script>
+  const STORAGE_KEY = 'rakuten-kaimawari-picks-v1';
+
+  type PickedItem = {
+    id: string;
+    shopId: string;
+    shopName: string;
+    price: number;
+    title: string;
+  };
+
+  function loadPicks(): Record<string, PickedItem> {
+    try {
+      const raw = localStorage.getItem(STORAGE_KEY);
+      return raw ? JSON.parse(raw) : {};
+    } catch {
+      return {};
+    }
+  }
+
+  function savePicks(picks: Record<string, PickedItem>) {
+    try {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(picks));
+    } catch {
+      // ignore storage errors
+    }
+  }
+
+  function renderCounter(picks: Record<string, PickedItem>) {
+    const list = Object.values(picks);
+    const uniqueShops = new Set(list.map((p) => p.shopId));
+    const total = list.reduce((sum, p) => sum + p.price, 0);
+
+    const shopsEl = document.getElementById('counter-shops');
+    const itemsEl = document.getElementById('counter-items');
+    const totalEl = document.getElementById('counter-total');
+    const dupEl = document.getElementById('counter-dup-warning');
+
+    if (shopsEl) shopsEl.textContent = String(uniqueShops.size);
+    if (itemsEl) itemsEl.textContent = String(list.length);
+    if (totalEl) totalEl.textContent = total.toLocaleString('ja-JP');
+    if (dupEl) {
+      dupEl.classList.toggle('hidden', list.length <= uniqueShops.size);
+    }
+  }
+
+  function initShopCounter() {
+    let picks = loadPicks();
+    const checkboxes = document.querySelectorAll<HTMLInputElement>('.shop-pick-checkbox');
+
+    checkboxes.forEach((cb) => {
+      const id = cb.dataset.id ?? '';
+      cb.checked = Boolean(picks[id]);
+
+      cb.addEventListener('change', () => {
+        if (!id) return;
+        if (cb.checked) {
+          picks[id] = {
+            id,
+            shopId: cb.dataset.shopId ?? id,
+            shopName: cb.dataset.shopName ?? '',
+            price: Number(cb.dataset.price ?? 0),
+            title: cb.dataset.title ?? '',
+          };
+        } else {
+          delete picks[id];
+        }
+        savePicks(picks);
+        renderCounter(picks);
+      });
+    });
+
+    const clearBtn = document.getElementById('counter-clear-btn');
+    clearBtn?.addEventListener('click', () => {
+      picks = {};
+      savePicks(picks);
+      checkboxes.forEach((cb) => {
+        cb.checked = false;
+      });
+      renderCounter(picks);
+    });
+
+    renderCounter(picks);
+  }
+
+  initShopCounter();
+</script>

@@ -1,0 +1,51 @@
+---
+import { getCollection } from 'astro:content';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import ItemCard from '../../components/ItemCard.astro';
+import ShopCounter from '../../components/ShopCounter.astro';
+import categories from '../../data/categories.json';
+
+export function getStaticPaths() {
+  return categories.map((cat) => ({
+    params: { slug: cat.slug },
+    props: { category: cat },
+  }));
+}
+
+const { category } = Astro.props;
+const entries = await getCollection(
+  'items',
+  ({ data }) => data.status === 'active' && data.category === category.slug
+);
+const items = entries.map((e) => e.data).sort((a, b) => b.score - a.score);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout
+  title={`${category.name} | 楽天買いまわり お買い得カタログ`}
+  description={`楽天市場のショップ買いまわり向け（1,000〜2,000円）${category.name}ジャンルのお買い得商品一覧。`}
+>
+  <div class="mb-6 flex items-center justify-between gap-4">
+    <div>
+      <a href={`${base}/`} class="text-xs text-slate-500 hover:underline">
+        ← トップへ戻る
+      </a>
+      <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 mt-1">
+        {category.icon} {category.name}
+      </h1>
+    </div>
+    <span class="text-xs font-semibold text-slate-500">{items.length}件</span>
+  </div>
+
+  {items.length > 0 ? (
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+      {items.map((item) => <ItemCard item={item} />)}
+    </section>
+  ) : (
+    <p class="text-center py-12 text-sm text-slate-500 bg-white rounded-2xl border border-slate-200">
+      このカテゴリの商品はまだ登録されていません。
+    </p>
+  )}
+
+  <ShopCounter />
+</BaseLayout>
