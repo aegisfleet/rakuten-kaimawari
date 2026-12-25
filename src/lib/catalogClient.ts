@@ -16,14 +16,18 @@ import {
 } from './search';
 import { renderItemCardHtml, escapeHtml } from './renderCard';
 import { renderIconSvg } from './icons';
+import { syncActionButtons } from './buttonSync';
 import { favoritesStore, picksStore, initStoresFromStorage } from '../stores/userState';
 
 const PAGE_SIZE = 12;
 const VIEW_STORAGE_KEY = 'rakuten-kaimawari-view-v1';
+const SEARCH_HISTORY_KEY = 'rakuten-kaimawari-search-history-v1';
+const MAX_HISTORY = 5;
 
 const categories = categoriesData as CategoryInfo[];
 let cachedItems: CatalogItem[] | null = null;
 let storeUnsubs: (() => void)[] = [];
+let slashListenerBound = false;
 
 async function fetchAllItems(base: string): Promise<CatalogItem[]> {
   if (cachedItems) return cachedItems;
@@ -49,6 +53,38 @@ function saveViewMode(mode: ViewMode): void {
   }
 }
 
+function loadSearchHistory(): string[] {
+  try {
+    const raw = localStorage.getItem(SEARCH_HISTORY_KEY);
+    if (!raw) return [];
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed)
+      ? parsed.filter((v): v is string => typeof v === 'string' && v.trim().length > 0).slice(0, MAX_HISTORY)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+function saveSearchHistory(term: string): void {
+  const cleaned = term.trim();
+  if (!cleaned) return;
+  try {
+    const next = [cleaned, ...loadSearchHistory().filter((t) => t !== cleaned)].slice(0, MAX_HISTORY);
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(next));
+  } catch {
+    // ignore storage errors
+  }
+}
+
+function clearSearchHistory(): void {
+  try {
+    localStorage.removeItem(SEARCH_HISTORY_KEY);
+  } catch {
+    // ignore storage errors
+  }
+}
+
 export function initCatalogPage(): void {
   storeUnsubs.forEach((fn) => fn());
   storeUnsubs = [];
@@ -61,27 +97,33 @@ export function initCatalogPage(): void {
 
   const base = document.body.dataset.base ?? '';
   const scopedCategory = controls.dataset.scopedCategory || undefined;
+  const scopedTag = controls.dataset.scopedTag || undefined;
 
   let filter: FilterState = parseFilterFromUrl(window.location.search, scopedCategory);
+  if (scopedTag) filter.tag = scopedTag;
   let visibleLimit = PAGE_SIZE;
   let viewMode: ViewMode = loadViewMode();
   let sheetOpen = false;
   let hasInteracted = false;
 
-  // Detect if URL has any active query params so we immediately re-render
   const initialHasParams = Boolean(
     filter.q ||
       (!scopedCategory && filter.category !== 'all') ||
       filter.price !== 'all' ||
       filter.minScore > 0 ||
       filter.freeShipping ||
-      filter.tag ||
+      (!scopedTag && filter.tag) ||
       filter.favOnly ||
       filter.sort !== 'score-desc'
   );
 
   const searchInput = document.getElementById('catalog-search') as HTMLInputElement | null;
   const searchClearBtn = document.getElementById('search-clear-btn');
+  const searchKbdHint = document.getElementById('search-kbd-hint');
+  const suggestionsBox = document.getElementById('search-suggestions');
+  const historySection = document.getElementById('search-history-section');
+  const historyList = document.getElementById('search-history-list');
+
   const priceSelect = document.getElementById('price-filter') as HTMLSelectElement | null;
   const scoreSelect = document.getElementById('score-filter') as HTMLSelectElement | null;
   const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
@@ -110,6 +152,51 @@ export function initCatalogPage(): void {
   const sheetMatchCount = document.getElementById('sheet-match-count');
   const sheetShipCb = document.getElementById('sheet-shipping-cb') as HTMLInputElement | null;
   const sheetFavCb = document.getElementById('sheet-favonly-cb') as HTMLInputElement | null;
+
+  function renderSearchHistory() {
+    if (!historySection || !historyList) return;
+    const history = loadSearchHistory();
+    if (history.length === 0) {
+      historySection.classList.add('hidden');
+      historyList.innerHTML = '';
+      return;
+    }
+    historySection.classList.remove('hidden');
+    historyList.innerHTML = history
+      .map(
+        (term) =>
+          `<button type="button" data-search-suggestion="${escapeHtml(term)}" class="px-2.5 py-1 rounded-full text-[11px] font-medium bg-surface border border-border-strong text-ink hover:border-brand hover:text-brand-text transition-colors cursor-pointer">${escapeHtml(term)}</button>`
+      )
+      .join('');
+  }
+
+  function showSuggestions(show: boolean) {
+    if (!suggestionsBox) return;
+    if (show) {
+      renderSearchHistory();
+      suggestionsBox.classList.remove('hidden');
+    } else {
+      suggestionsBox.classList.add('hidden');
+    }
+  }
+
+  function updateSearchInputChrome(value: string) {
+    const hasQuery = Boolean(value);
+    if (searchClearBtn) {
+      searchClearBtn.classList.toggle('hidden', !hasQuery);
+      searchClearBtn.classList.toggle('inline-flex', hasQuery);
+    }
+    if (searchKbdHint) {
+      searchKbdHint.classList.toggle('sm:inline-flex', !hasQuery);
+      searchKbdHint.classList.toggle('hidden', true);
+      if (!hasQuery) {
+        searchKbdHint.className =
+          'hidden sm:inline-flex items-center justify-center absolute right-3 top-1/2 -translate-y-1/2 w-5 h-5 rounded border border-border-strong bg-surface-subtle text-[10px] font-bold text-ink-subtle pointer-events-none';
+      } else {
+        searchKbdHint.className = 'hidden';
+      }
+    }
+  }
 
   function applyViewModeUI() {
     if (!grid) return;
@@ -149,11 +236,7 @@ export function initCatalogPage(): void {
     if (searchInput && document.activeElement !== searchInput) {
       searchInput.value = filter.q;
     }
-    if (searchClearBtn) {
-      const hasQuery = Boolean(filter.q);
-      searchClearBtn.classList.toggle('hidden', !hasQuery);
-      searchClearBtn.classList.toggle('inline-flex', hasQuery);
-    }
+    updateSearchInputChrome(searchInput ? searchInput.value : filter.q);
 
     if (priceSelect) priceSelect.value = filter.price;
     if (scoreSelect) scoreSelect.value = String(filter.minScore);
@@ -187,8 +270,7 @@ export function initCatalogPage(): void {
       }`;
     });
 
-    // Mobile sheet button states
-    const activeCount = countActiveFacets(filter, Boolean(scopedCategory));
+    const activeCount = countActiveFacets(filter, Boolean(scopedCategory), Boolean(scopedTag));
     if (mobileBadge) {
       mobileBadge.textContent = String(activeCount);
       mobileBadge.classList.toggle('hidden', activeCount === 0);
@@ -222,7 +304,6 @@ export function initCatalogPage(): void {
     if (sheetShipCb) sheetShipCb.checked = filter.freeShipping;
     if (sheetFavCb) sheetFavCb.checked = filter.favOnly;
 
-    // Active filter summary chips
     if (activeChipsEl) {
       const chips: { key: string; label: string }[] = [];
       if (filter.q.trim()) chips.push({ key: 'q', label: `検索: ${filter.q.trim()}` });
@@ -243,7 +324,7 @@ export function initCatalogPage(): void {
       if (filter.minScore > 0) chips.push({ key: 'minScore', label: `${filter.minScore}点以上` });
       if (filter.freeShipping) chips.push({ key: 'freeShipping', label: '送料無料' });
       if (filter.favOnly) chips.push({ key: 'favOnly', label: 'お気に入りのみ' });
-      if (filter.tag) chips.push({ key: 'tag', label: `#${filter.tag}` });
+      if (!scopedTag && filter.tag) chips.push({ key: 'tag', label: `#${filter.tag}` });
 
       activeChipsEl.innerHTML = chips
         .map(
@@ -263,7 +344,8 @@ export function initCatalogPage(): void {
 
     syncControlsUI();
     if (hasInteracted || initialHasParams) {
-      syncFilterToUrl(filter, scopedCategory);
+      const toSync = scopedTag ? { ...filter, tag: '' } : filter;
+      syncFilterToUrl(toSync, scopedCategory);
     }
 
     let items: CatalogItem[];
@@ -275,7 +357,7 @@ export function initCatalogPage(): void {
 
     const favs = favoritesStore.get();
     const picks = picksStore.get();
-    const matched = filterAndSortItems(items, filter, categories, favs, scopedCategory);
+    const matched = filterAndSortItems(items, filter, categories, favs, scopedCategory, scopedTag);
     const slice = matched.slice(0, visibleLimit);
     const remaining = matched.length - slice.length;
 
@@ -306,6 +388,7 @@ export function initCatalogPage(): void {
         })
       )
       .join('');
+    syncActionButtons(grid);
 
     if (loadMoreWrap && loadMoreRemaining) {
       loadMoreWrap.classList.toggle('hidden', remaining <= 0);
@@ -316,6 +399,7 @@ export function initCatalogPage(): void {
   function updateFilter(patch: Partial<FilterState>, resetPage = true) {
     hasInteracted = true;
     filter = { ...filter, ...patch };
+    if (scopedTag) filter.tag = scopedTag;
     void renderResults(resetPage);
   }
 
@@ -324,23 +408,42 @@ export function initCatalogPage(): void {
     filter = {
       ...DEFAULT_FILTER,
       category: scopedCategory ?? 'all',
+      tag: scopedTag ?? '',
     };
     if (searchInput) searchInput.value = '';
     void renderResults(true);
   }
 
-  // Bind controls
+  // Search input + suggestions + history
   let searchTimer: number | undefined;
+  let historyTimer: number | undefined;
+  searchInput?.addEventListener('focus', () => {
+    if (!searchInput.value.trim()) showSuggestions(true);
+  });
+  searchInput?.addEventListener('blur', () => {
+    window.setTimeout(() => showSuggestions(false), 160);
+  });
+  searchInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && searchInput.value.trim()) {
+      saveSearchHistory(searchInput.value);
+      showSuggestions(false);
+    } else if (e.key === 'Escape') {
+      showSuggestions(false);
+      searchInput.blur();
+    }
+  });
   searchInput?.addEventListener('input', () => {
     window.clearTimeout(searchTimer);
-    if (searchClearBtn) {
-      const hasValue = Boolean(searchInput.value);
-      searchClearBtn.classList.toggle('hidden', !hasValue);
-      searchClearBtn.classList.toggle('inline-flex', hasValue);
-    }
+    window.clearTimeout(historyTimer);
+    const val = searchInput.value;
+    updateSearchInputChrome(val);
+    showSuggestions(!val.trim());
     searchTimer = window.setTimeout(() => {
-      updateFilter({ q: searchInput.value }, true);
+      updateFilter({ q: val }, true);
     }, 120);
+    if (val.trim().length >= 2) {
+      historyTimer = window.setTimeout(() => saveSearchHistory(val), 900);
+    }
   });
   searchClearBtn?.addEventListener('click', () => {
     if (searchInput) {
@@ -348,6 +451,26 @@ export function initCatalogPage(): void {
       searchInput.focus();
     }
     updateFilter({ q: '' }, true);
+    showSuggestions(true);
+  });
+
+  suggestionsBox?.addEventListener('mousedown', (e) => {
+    const target = e.target as HTMLElement | null;
+    if (!target) return;
+    if (target.closest('#search-history-clear-btn')) {
+      e.preventDefault();
+      clearSearchHistory();
+      renderSearchHistory();
+      return;
+    }
+    const chip = target.closest<HTMLButtonElement>('[data-search-suggestion]');
+    const term = chip?.dataset.searchSuggestion;
+    if (!term) return;
+    e.preventDefault();
+    if (searchInput) searchInput.value = term;
+    saveSearchHistory(term);
+    showSuggestions(false);
+    updateFilter({ q: term }, true);
   });
 
   catButtons.forEach((btn) => {
@@ -388,7 +511,6 @@ export function initCatalogPage(): void {
     applyViewModeUI();
   });
 
-  // Active chips removal
   activeChipsEl?.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
     const btn = target?.closest<HTMLButtonElement>('[data-clear-chip]');
@@ -405,7 +527,6 @@ export function initCatalogPage(): void {
     else if (key === 'tag') updateFilter({ tag: '' }, true);
   });
 
-  // Tag chip clicks inside cards or hero shortcuts
   document.getElementById('hero-quick-filters')?.addEventListener('click', (e) => {
     const target = e.target as HTMLElement | null;
     const btn = target?.closest<HTMLButtonElement>('[data-quick-filter]');
@@ -422,6 +543,10 @@ export function initCatalogPage(): void {
     const target = e.target as HTMLElement | null;
     const tagChip = target?.closest<HTMLButtonElement>('[data-tag-chip]');
     if (tagChip?.dataset.tagChip) {
+      if (scopedTag) {
+        window.location.href = `${base}/tag/${encodeURIComponent(tagChip.dataset.tagChip)}/`;
+        return;
+      }
       updateFilter({ tag: tagChip.dataset.tagChip }, true);
       controls.scrollIntoView({ behavior: 'smooth', block: 'start' });
     }
@@ -460,6 +585,10 @@ export function initCatalogPage(): void {
   controls.querySelectorAll<HTMLButtonElement>('[data-sheet-tag]').forEach((btn) => {
     btn.addEventListener('click', () => {
       const tag = btn.dataset.sheetTag ?? '';
+      if (scopedTag) {
+        window.location.href = `${base}/tag/${encodeURIComponent(tag)}/`;
+        return;
+      }
       updateFilter({ tag: filter.tag === tag ? '' : tag }, true);
     });
   });
@@ -474,17 +603,43 @@ export function initCatalogPage(): void {
     if (e.key === 'Escape' && sheetOpen) setSheetOpen(false);
   });
 
+  if (!slashListenerBound) {
+    slashListenerBound = true;
+    document.addEventListener(
+      'keydown',
+      (e) => {
+        if (e.key !== '/' || e.ctrlKey || e.metaKey || e.altKey) return;
+        const active = document.activeElement as HTMLElement | null;
+        if (
+          active &&
+          (active.tagName === 'INPUT' ||
+            active.tagName === 'TEXTAREA' ||
+            active.tagName === 'SELECT' ||
+            active.isContentEditable)
+        ) {
+          return;
+        }
+        const input = document.getElementById('catalog-search') as HTMLInputElement | null;
+        if (input) {
+          e.preventDefault();
+          e.stopPropagation();
+          input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          window.setTimeout(() => input.focus(), 0);
+        }
+      },
+      { capture: true }
+    );
+  }
+
   applyViewModeUI();
   syncControlsUI();
 
   if (initialHasParams) {
     void renderResults(false);
   } else {
-    // Prefetch items.json quietly for instant search response
     void fetchAllItems(base).catch(() => {});
   }
 
-  storeUnsubs.forEach((fn) => fn());
   storeUnsubs = [
     favoritesStore.subscribe(() => {
       if (filter.favOnly) {

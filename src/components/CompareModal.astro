@@ -1,0 +1,348 @@
+---
+import Icon from './Icon.astro';
+---
+
+<div id="compare-root" transition:persist="compare-modal">
+  <!-- Floating compare bar above bottom shop counter -->
+  <div
+    id="compare-floating-bar"
+    class="hidden fixed right-3 sm:right-5 bottom-[4.5rem] z-40 items-center gap-2 pl-3 pr-2 py-2 rounded-full bg-blue-600 dark:bg-blue-500 text-white shadow-xl border border-blue-400/40"
+  >
+    <button
+      type="button"
+      id="compare-open-btn"
+      class="inline-flex items-center gap-1.5 text-xs font-extrabold cursor-pointer"
+    >
+      <Icon name="scale" class="w-4 h-4" />
+      <span>比較する (<span id="compare-bar-count" class="tabular-nums">0</span>/3)</span>
+    </button>
+    <button
+      type="button"
+      id="compare-bar-clear-btn"
+      aria-label="比較リストをクリア"
+      class="w-6 h-6 rounded-full bg-white/20 hover:bg-white/30 inline-flex items-center justify-center cursor-pointer transition-colors"
+    >
+      <Icon name="x" class="w-3.5 h-3.5" />
+    </button>
+  </div>
+
+  <!-- Compare modal backdrop -->
+  <div
+    id="compare-backdrop"
+    class="hidden fixed inset-0 z-[60] bg-black/55 backdrop-blur-[2px] p-3 sm:p-6 items-center justify-center"
+    aria-hidden="true"
+  >
+    <div
+      id="compare-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label="商品比較"
+      class="bg-surface border border-border rounded-2xl shadow-2xl w-full max-w-4xl max-h-[86vh] flex flex-col overflow-hidden"
+    >
+      <div class="px-4 py-3 border-b border-border flex items-center justify-between gap-3 bg-surface-subtle/60">
+        <div class="flex items-center gap-2 min-w-0">
+          <Icon name="scale" class="w-4 h-4 text-blue-600 dark:text-blue-400 shrink-0" />
+          <h2 class="font-extrabold text-sm sm:text-base text-ink truncate">
+            商品を横並びで比較
+          </h2>
+          <span
+            id="compare-modal-count"
+            class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border text-ink-muted tabular-nums"
+          >
+            0 / 3
+          </span>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            id="compare-modal-clear-btn"
+            class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 hover:bg-surface transition-colors cursor-pointer"
+          >
+            <Icon name="trash" class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline">全クリア</span>
+          </button>
+          <button
+            type="button"
+            id="compare-close-btn"
+            aria-label="比較モーダルを閉じる"
+            class="w-8 h-8 rounded-full inline-flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer"
+          >
+            <Icon name="x" class="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      <div id="compare-body" class="p-4 overflow-auto flex-1"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+  import categories from '../data/categories.json';
+  import type { CatalogItem, CategoryInfo } from '../lib/types';
+  import {
+    compareStore,
+    picksStore,
+    removeCompare,
+    clearCompare,
+    initStoresFromStorage,
+  } from '../stores/userState';
+  import { escapeHtml, getScoreBadgeClasses } from '../lib/renderCard';
+  import { renderIconSvg } from '../lib/icons';
+  import { syncActionButtons } from '../lib/buttonSync';
+
+  let cachedItems: CatalogItem[] | null = null;
+  let isOpen = false;
+
+  async function fetchItems(base: string): Promise<CatalogItem[]> {
+    if (cachedItems) return cachedItems;
+    const res = await fetch(`${base}/items.json`);
+    if (!res.ok) throw new Error('Failed to load items.json');
+    cachedItems = (await res.json()) as CatalogItem[];
+    return cachedItems;
+  }
+
+  function updateFloatingBar() {
+    const ids = compareStore.get();
+    const bar = document.getElementById('compare-floating-bar');
+    const countEl = document.getElementById('compare-bar-count');
+    const modalCount = document.getElementById('compare-modal-count');
+
+    if (countEl) countEl.textContent = String(ids.length);
+    if (modalCount) modalCount.textContent = `${ids.length} / 3`;
+
+    if (bar) {
+      bar.classList.toggle('hidden', ids.length === 0);
+      bar.classList.toggle('inline-flex', ids.length > 0);
+    }
+
+    if (ids.length === 0 && isOpen) {
+      setModalOpen(false);
+    }
+  }
+
+  function setModalOpen(open: boolean) {
+    isOpen = open;
+    const backdrop = document.getElementById('compare-backdrop');
+    if (backdrop) {
+      backdrop.classList.toggle('hidden', !open);
+      backdrop.classList.toggle('flex', open);
+      backdrop.setAttribute('aria-hidden', open ? 'false' : 'true');
+    }
+    if (open) {
+      void renderCompareTable();
+    }
+  }
+
+  async function renderCompareTable() {
+    const body = document.getElementById('compare-body');
+    if (!body) return;
+
+    const ids = compareStore.get();
+    if (ids.length === 0) {
+      body.innerHTML = `<div class="py-12 text-center text-sm text-ink-muted">比較する商品が選択されていません。</div>`;
+      return;
+    }
+
+    const base = document.body.dataset.base ?? '';
+    let catalog: CatalogItem[];
+    try {
+      catalog = await fetchItems(base);
+    } catch {
+      body.innerHTML = `<div class="py-12 text-center text-sm text-ink-muted">商品データの読み込みに失敗しました。</div>`;
+      return;
+    }
+
+    const items = ids
+      .map((id) => catalog.find((it) => it.id === id))
+      .filter((it): it is CatalogItem => Boolean(it));
+
+    if (items.length === 0) {
+      body.innerHTML = `<div class="py-12 text-center text-sm text-ink-muted">選択中の商品が見つかりませんでした。</div>`;
+      return;
+    }
+
+    const minPrice = Math.min(...items.map((it) => it.price));
+    const maxScore = Math.max(...items.map((it) => it.score));
+    const picks = picksStore.get();
+    const catList = categories as CategoryInfo[];
+
+    const axes: { key: keyof CatalogItem['scoreBreakdown']; label: string; max: number }[] = [
+      { key: 'costPerformance', label: '単価コスパ', max: 30 },
+      { key: 'efficiency', label: '買いまわり効率', max: 25 },
+      { key: 'review', label: 'レビュー実績', max: 20 },
+      { key: 'practicality', label: '実用・消費性', max: 15 },
+      { key: 'bonus', label: '還元上乗せ', max: 10 },
+    ];
+
+    const colCount = items.length;
+    const gridMinW = colCount >= 3 ? 'min-w-[660px]' : colCount === 2 ? 'min-w-[460px]' : '';
+
+    body.innerHTML = `<div class="${gridMinW} grid gap-3" style="grid-template-columns: repeat(${colCount}, minmax(0, 1fr));">
+      ${items
+        .map((item) => {
+          const isBestPrice = items.length > 1 && item.price === minPrice;
+          const isBestScore = items.length > 1 && item.score === maxScore;
+          const isPicked = Boolean(picks[item.id]);
+          const targetUrl = item.shortUrl ?? item.affiliateUrl;
+          const detailUrl = `${base}/item/${item.id}/`;
+          const cat = catList.find((c) => c.slug === item.category);
+
+          return `<div class="rounded-xl border border-border bg-surface-subtle/30 p-3 flex flex-col gap-3">
+            <div class="flex items-start justify-between gap-2">
+              <span class="text-[11px] font-medium text-ink-muted truncate">${escapeHtml(cat?.icon ?? '')} ${escapeHtml(cat?.name ?? item.category)}</span>
+              <button
+                type="button"
+                data-remove-compare="${escapeHtml(item.id)}"
+                aria-label="比較から外す"
+                class="w-6 h-6 rounded-full inline-flex items-center justify-center text-ink-subtle hover:text-rose-600 hover:bg-surface cursor-pointer shrink-0"
+              >
+                ${renderIconSvg('x', 'w-3.5 h-3.5')}
+              </button>
+            </div>
+
+            <a href="${escapeHtml(detailUrl)}" class="block bg-white rounded-xl border border-border aspect-[4/3] overflow-hidden p-2">
+              ${
+                item.imageUrl
+                  ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" class="w-full h-full object-contain" />`
+                  : `<div class="w-full h-full flex items-center justify-center text-2xl">${escapeHtml(cat?.icon ?? '📦')}</div>`
+              }
+            </a>
+
+            <a href="${escapeHtml(detailUrl)}" class="text-xs sm:text-sm font-bold text-ink leading-snug line-clamp-2 hover:text-brand-text min-h-[2.4rem]">
+              ${escapeHtml(item.title)}
+            </a>
+
+            <div class="rounded-lg bg-surface border border-border p-2.5 space-y-1">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] text-ink-subtle">価格</span>
+                ${isBestPrice ? '<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-emerald-100 text-emerald-800 dark:bg-emerald-500/20 dark:text-emerald-300">最安</span>' : ''}
+              </div>
+              <div class="text-lg font-extrabold text-brand-text tabular-nums">¥${item.price.toLocaleString('ja-JP')}</div>
+              <div class="text-[11px] font-semibold text-ink-muted">${escapeHtml(item.unitPrice)}</div>
+            </div>
+
+            <div class="rounded-lg bg-surface border border-border p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] text-ink-subtle">総合スコア</span>
+                ${isBestScore ? '<span class="text-[10px] font-bold px-1.5 py-0.2 rounded bg-blue-100 text-blue-800 dark:bg-blue-500/20 dark:text-blue-300">最高点</span>' : ''}
+              </div>
+              <span class="inline-block px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums ${getScoreBadgeClasses(item.score)}">
+                ${item.score} / 100点
+              </span>
+              <div class="space-y-1.5 pt-1 border-t border-border">
+                ${axes
+                  .map((axis) => {
+                    const val = item.scoreBreakdown[axis.key];
+                    const pct = Math.round((val / axis.max) * 100);
+                    return `<div>
+                      <div class="flex justify-between text-[10px] text-ink-muted mb-0.5">
+                        <span>${axis.label}</span>
+                        <span class="font-bold text-ink tabular-nums">${val}/${axis.max}</span>
+                      </div>
+                      <div class="h-1.5 rounded-full bg-surface-subtle overflow-hidden">
+                        <div class="h-full rounded-full ${pct >= 85 ? 'bg-emerald-500' : pct >= 70 ? 'bg-blue-500' : 'bg-amber-500'}" style="width:${pct}%"></div>
+                      </div>
+                    </div>`;
+                  })
+                  .join('')}
+              </div>
+            </div>
+
+            <div class="text-[11px] text-ink-muted space-y-1">
+              <div class="flex justify-between gap-2">
+                <span class="text-ink-subtle shrink-0">送料</span>
+                <span class="font-semibold text-ink">${item.freeShipping ? '送料無料' : '別'}</span>
+              </div>
+              <div class="flex justify-between gap-2">
+                <span class="text-ink-subtle shrink-0">確認日</span>
+                <span class="tabular-nums">${escapeHtml(item.priceCheckedAt)}</span>
+              </div>
+              <div class="truncate text-ink-subtle" title="${escapeHtml(item.shopName)}">
+                ${renderIconSvg('store', 'w-3 h-3 inline mr-1 -mt-0.5')}${escapeHtml(item.shopName)}
+              </div>
+            </div>
+
+            <div class="mt-auto pt-2 space-y-1.5">
+              <button
+                type="button"
+                data-pick-btn
+                data-id="${escapeHtml(item.id)}"
+                data-shop-id="${escapeHtml(item.shopId)}"
+                data-shop-name="${escapeHtml(item.shopName)}"
+                data-price="${item.price}"
+                data-title="${escapeHtml(item.title)}"
+                data-target-url="${escapeHtml(targetUrl)}"
+                data-image-url="${escapeHtml(item.imageUrl ?? '')}"
+                aria-pressed="${isPicked ? 'true' : 'false'}"
+                class="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl border text-xs font-bold cursor-pointer bg-surface text-ink border-border-strong hover:bg-surface-subtle"
+              >
+                ${renderIconSvg(isPicked ? 'check' : 'plus', 'w-3.5 h-3.5')}
+                <span>${isPicked ? '候補に追加済' : '候補に追加'}</span>
+              </button>
+              <a
+                href="${escapeHtml(targetUrl)}"
+                target="_blank"
+                rel="nofollow sponsored noopener"
+                class="w-full inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors"
+              >
+                <span>楽天で見る</span>
+                ${renderIconSvg('external-link', 'w-3.5 h-3.5')}
+              </a>
+            </div>
+          </div>`;
+        })
+        .join('')}
+    </div>`;
+
+    syncActionButtons(body);
+  }
+
+  function initCompareModal() {
+    initStoresFromStorage();
+    const root = document.getElementById('compare-root');
+    if (!root || root.dataset.bound === '1') {
+      updateFloatingBar();
+      return;
+    }
+    root.dataset.bound = '1';
+
+    document.getElementById('compare-open-btn')?.addEventListener('click', () => {
+      setModalOpen(true);
+    });
+    document.getElementById('compare-close-btn')?.addEventListener('click', () => {
+      setModalOpen(false);
+    });
+    document.getElementById('compare-bar-clear-btn')?.addEventListener('click', () => {
+      clearCompare();
+    });
+    document.getElementById('compare-modal-clear-btn')?.addEventListener('click', () => {
+      clearCompare();
+    });
+    document.getElementById('compare-backdrop')?.addEventListener('click', (e) => {
+      if (e.target === e.currentTarget) setModalOpen(false);
+    });
+    document.getElementById('compare-body')?.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const btn = target?.closest<HTMLButtonElement>('[data-remove-compare]');
+      if (btn?.dataset.removeCompare) {
+        removeCompare(btn.dataset.removeCompare);
+        if (compareStore.get().length > 0) void renderCompareTable();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) setModalOpen(false);
+    });
+    document.addEventListener('astro:after-swap', () => {
+      setModalOpen(false);
+    });
+
+    compareStore.subscribe(() => {
+      updateFloatingBar();
+      if (isOpen) void renderCompareTable();
+    });
+    updateFloatingBar();
+  }
+
+  initCompareModal();
+</script>

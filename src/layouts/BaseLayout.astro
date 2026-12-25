@@ -2,19 +2,29 @@
 import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
 import Icon from '../components/Icon.astro';
+import CompareModal from '../components/CompareModal.astro';
 import categories from '../data/categories.json';
 
 interface Props {
   title?: string;
   description?: string;
+  ogImage?: string;
+  ogType?: 'website' | 'article';
+  jsonLd?: Record<string, unknown> | Record<string, unknown>[];
 }
 
 const {
   title = 'ポちの楽天買いまわりお買い得カタログ',
   description = '楽天市場のショップ買いまわり向け（1,000円〜2,000円）商品を実質単価・効率・レビューの独自スコアで厳選比較するカタログサイト。',
+  ogImage,
+  ogType = 'website',
+  jsonLd,
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://aegisfleet.github.io';
+const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? 'https://aegisfleet.github.io').toString();
+const resolvedOgImage = ogImage ?? `${siteOrigin}${base}/pochi-shopping.webp`;
 const pathname = Astro.url.pathname;
 const isFavPage = pathname.includes('/favorites');
 const isHome = pathname === `${base}/` || pathname === `${base}` || pathname === '/';
@@ -27,7 +37,26 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
+    <link rel="canonical" href={canonicalUrl} />
     <link rel="icon" type="image/webp" href={`${base}/pochi-shopping.webp`} />
+
+    <!-- OGP / Twitter Card -->
+    <meta property="og:site_name" content="ポちの楽天買いまわりお買い得カタログ" />
+    <meta property="og:type" content={ogType} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonicalUrl} />
+    <meta property="og:image" content={resolvedOgImage} />
+    <meta property="og:locale" content="ja_JP" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
+    <meta name="twitter:image" content={resolvedOgImage} />
+
+    {jsonLd && (
+      <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+    )}
+
     <ClientRouter />
     <script is:inline>
       (function () {
@@ -130,7 +159,7 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
             type="button"
             id="header-search-btn"
             aria-label="商品を検索"
-            title="商品を検索"
+            title="商品を検索（/ キー）"
             class="w-9 h-9 rounded-full inline-flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
           >
             <Icon name="search" class="w-4.5 h-4.5" />
@@ -150,10 +179,10 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
             <span class="hidden sm:inline">お気に入り</span>
             <span
               id="header-fav-count"
-              class={`min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[10px] font-bold inline-flex items-center justify-center tabular-nums ${
+              class={`min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[10px] font-bold items-center justify-center tabular-nums hidden ${
                 isFavPage
                   ? 'bg-white/25 text-white'
-                  : 'bg-rose-500 text-white hidden'
+                  : 'bg-rose-500 text-white'
               }`}
             >
               0
@@ -183,18 +212,25 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
       <div class="max-w-6xl mx-auto px-4 py-6 text-xs text-ink-muted space-y-2.5">
         <div class="flex flex-wrap items-center justify-between gap-2">
           <p class="font-bold text-ink text-sm">ポちの楽天買いまわりお買い得カタログ</p>
-          <a href={`${base}/favorites/`} class="hover:text-brand-text underline underline-offset-2">
-            お気に入り一覧を見る
-          </a>
+          <div class="flex items-center gap-4">
+            <a href={`${base}/about/`} class="hover:text-brand-text underline underline-offset-2">
+              採点基準・ルール
+            </a>
+            <a href={`${base}/favorites/`} class="hover:text-brand-text underline underline-offset-2">
+              お気に入り一覧
+            </a>
+          </div>
         </div>
         <p class="leading-relaxed">
           当サイトは楽天アフィリエイトプログラムに参加しています。商品価格・送料・ポイント倍率は変動する可能性があるため、ご購入前に必ず楽天市場の商品ページで最新情報をご確認ください。
         </p>
         <p class="leading-relaxed text-ink-subtle">
-          ショップ買いまわりは1ショップあたり税込1,000円以上の購入が対象です（同一ショップでの複数購入は1店舗カウント）。お気に入りと買いまわり候補はお使いのブラウザに保存されます。
+          ショップ買いまわりは1ショップあたり税込1,000円以上の購入が対象です（同一ショップでの複数購入は1店舗カウント）。お気に入り・買いまわり候補・比較リスト・試算条件はお使いのブラウザに保存されます。
         </p>
       </div>
     </footer>
+
+    <CompareModal />
 
     <script>
       import { cycleThemeMode, getSavedTheme, type ThemeMode } from '../lib/theme';

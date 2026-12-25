@@ -17,16 +17,59 @@ export async function getStaticPaths() {
 
 const { item } = Astro.props;
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://aegisfleet.github.io';
 const categoryInfo = categories.find((c) => c.slug === item.category);
 const targetUrl = item.shortUrl ?? item.affiliateUrl;
 const scoreColor = getScoreBadgeClasses(item.score);
 
 const allActive = await getCollection('items', ({ data }) => data.status === 'active');
-const relatedItems = allActive
-  .map((e) => e.data)
+const allItems = allActive.map((e) => e.data);
+const sameShopItems = allItems
+  .filter((other) => other.shopId === item.shopId && other.id !== item.id)
+  .sort((a, b) => b.score - a.score);
+const relatedItems = allItems
   .filter((other) => other.category === item.category && other.id !== item.id)
   .sort((a, b) => b.score - a.score)
   .slice(0, 3);
+
+const jsonLd = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'BreadcrumbList',
+    itemListElement: [
+      { '@type': 'ListItem', position: 1, name: 'トップ', item: `${siteOrigin}${base}/` },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: categoryInfo?.name ?? item.category,
+        item: `${siteOrigin}${base}/category/${item.category}/`,
+      },
+      {
+        '@type': 'ListItem',
+        position: 3,
+        name: item.title,
+        item: `${siteOrigin}${base}/item/${item.id}/`,
+      },
+    ],
+  },
+  {
+    '@context': 'https://schema.org',
+    '@type': 'Product',
+    name: item.title,
+    description: item.summary,
+    ...(item.imageUrl ? { image: item.imageUrl } : {}),
+    offers: {
+      '@type': 'Offer',
+      price: item.price,
+      priceCurrency: 'JPY',
+      url: targetUrl,
+      seller: {
+        '@type': 'Organization',
+        name: item.shopName,
+      },
+    },
+  },
+];
 
 const breakdownRows = [
   {
@@ -65,6 +108,9 @@ const breakdownRows = [
 <BaseLayout
   title={`${item.title} | ポちの楽天買いまわりお買い得カタログ`}
   description={`${item.summary}（お買い得スコア${item.score}点・${item.unitPrice}）`}
+  ogImage={item.imageUrl}
+  ogType="article"
+  jsonLd={jsonLd}
 >
   <nav aria-label="パンくずリスト" class="mb-4 flex items-center gap-1.5 text-xs text-ink-subtle flex-wrap">
     <a href={`${base}/`} class="hover:text-ink transition-colors">トップ</a>
@@ -146,7 +192,7 @@ const breakdownRows = [
           <div class="flex flex-wrap gap-1.5">
             {item.tags.map((tag) => (
               <a
-                href={`${base}/?tag=${encodeURIComponent(tag)}`}
+                href={`${base}/tag/${encodeURIComponent(tag)}/`}
                 class="text-xs px-2.5 py-1 rounded-full bg-surface-subtle text-ink-muted hover:text-ink hover:bg-border transition-colors"
               >
                 #{tag}
@@ -220,10 +266,18 @@ const breakdownRows = [
 
     <!-- 5-Axis Score Breakdown -->
     <section class="p-5 sm:p-7 border-t border-border bg-surface-subtle/40">
-      <div class="flex items-baseline justify-between gap-3 mb-4">
-        <h2 class="text-base sm:text-lg font-extrabold text-ink">
-          5軸お買い得スコア内訳
-        </h2>
+      <div class="flex flex-wrap items-baseline justify-between gap-2 mb-4">
+        <div class="flex items-center gap-3">
+          <h2 class="text-base sm:text-lg font-extrabold text-ink">
+            5軸お買い得スコア内訳
+          </h2>
+          <a
+            href={`${base}/about/`}
+            class="text-[11px] font-semibold text-ink-muted hover:text-brand-text underline underline-offset-2"
+          >
+            採点基準について
+          </a>
+        </div>
         <span class="text-sm font-extrabold text-ink tabular-nums">
           合計 {item.score} <span class="text-xs font-medium text-ink-subtle">/ 100点</span>
         </span>
@@ -260,6 +314,23 @@ const breakdownRows = [
       </div>
     </section>
   </article>
+
+  {sameShopItems.length > 0 && (
+    <section class="mt-8 rounded-2xl border border-amber-300/80 dark:border-amber-500/35 bg-amber-50/50 dark:bg-amber-500/10 p-4 sm:p-5">
+      <div class="mb-4 space-y-1">
+        <h2 class="text-sm sm:text-base font-extrabold text-amber-900 dark:text-amber-200 flex items-center gap-1.5">
+          <Icon name="alert-triangle" class="w-4 h-4 shrink-0" />
+          <span>同じショップの他商品（買いまわり重複注意）</span>
+        </h2>
+        <p class="text-xs text-amber-800/90 dark:text-amber-200/80">
+          「{item.shopName}」の掲載商品です。同一ショップでの複数購入は買いまわり<strong>1店舗カウント</strong>となるためご注意ください。
+        </p>
+      </div>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5">
+        {sameShopItems.map((other) => <ItemCard item={other} />)}
+      </div>
+    </section>
+  )}
 
   {relatedItems.length > 0 && (
     <section class="mt-8">

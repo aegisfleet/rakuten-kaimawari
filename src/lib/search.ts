@@ -44,7 +44,8 @@ export function filterAndSortItems(
   filter: FilterState,
   categories: CategoryInfo[],
   favorites: Record<string, true>,
-  scopedCategory?: string
+  scopedCategory?: string,
+  scopedTag?: string
 ): CatalogItem[] {
   const categoryNameMap = new Map(categories.map((c) => [c.slug, c.name]));
   const tokens = normalizeJa(filter.q)
@@ -52,6 +53,7 @@ export function filterAndSortItems(
     .filter(Boolean);
 
   const effectiveCategory = scopedCategory ?? filter.category;
+  const effectiveTag = scopedTag || filter.tag;
 
   const filtered = items.filter((item) => {
     if (effectiveCategory && effectiveCategory !== 'all' && item.category !== effectiveCategory) {
@@ -66,7 +68,7 @@ export function filterAndSortItems(
     if (filter.freeShipping && !item.freeShipping) {
       return false;
     }
-    if (filter.tag && !item.tags.includes(filter.tag)) {
+    if (effectiveTag && !item.tags.includes(effectiveTag)) {
       return false;
     }
     if (filter.favOnly && !favorites[item.id]) {
@@ -118,13 +120,17 @@ export function filterAndSortItems(
   return sorted;
 }
 
-export function countActiveFacets(filter: FilterState, hasScopedCategory = false): number {
+export function countActiveFacets(
+  filter: FilterState,
+  hasScopedCategory = false,
+  hasScopedTag = false
+): number {
   let count = 0;
   if (!hasScopedCategory && filter.category !== 'all') count += 1;
   if (filter.price !== 'all') count += 1;
   if (filter.minScore > 0) count += 1;
   if (filter.freeShipping) count += 1;
-  if (filter.tag) count += 1;
+  if (!hasScopedTag && filter.tag) count += 1;
   if (filter.favOnly) count += 1;
   return count;
 }

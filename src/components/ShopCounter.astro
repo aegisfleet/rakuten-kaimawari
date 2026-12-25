@@ -3,7 +3,7 @@ import Icon from './Icon.astro';
 ---
 
 <div id="shop-counter-wrapper" transition:persist="shop-counter">
-  <!-- Backdrop for mobile drawer -->
+  <!-- Backdrop for drawer -->
   <div
     id="counter-drawer-backdrop"
     class="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] opacity-0 pointer-events-none sheet-backdrop"
@@ -18,8 +18,9 @@ import Icon from './Icon.astro';
     aria-label="買いまわり候補リスト"
     class="fixed inset-x-0 bottom-0 z-50 translate-y-full sheet-panel pointer-events-none"
   >
-    <div class="max-w-3xl mx-auto bg-surface border border-border rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh] pointer-events-auto">
-      <div class="px-4 py-3 border-b border-border flex items-center justify-between gap-3 bg-surface-subtle/60">
+    <div class="max-w-3xl mx-auto bg-surface border border-border rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[84vh] pointer-events-auto">
+      <!-- Drawer header -->
+      <div class="px-4 py-3 border-b border-border flex items-center justify-between gap-2 bg-surface-subtle/60">
         <div class="flex items-center gap-2 min-w-0">
           <Icon name="shopping-bag" class="w-4 h-4 text-brand-text shrink-0" />
           <h2 class="font-bold text-sm text-ink truncate">
@@ -27,19 +28,29 @@ import Icon from './Icon.astro';
           </h2>
           <span
             id="drawer-count-pill"
-            class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border text-ink-muted tabular-nums"
+            class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border text-ink-muted tabular-nums shrink-0"
           >
             0店舗 / 0件
           </span>
         </div>
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1 shrink-0">
+          <button
+            type="button"
+            id="drawer-share-btn"
+            class="inline-flex items-center gap-1 text-xs font-bold px-2.5 py-1.5 rounded-lg bg-surface border border-border text-ink-muted hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
+            title="候補リストの共有URLをコピー"
+          >
+            <Icon name="share" class="w-3.5 h-3.5" />
+            <span class="hidden sm:inline" id="drawer-share-label">共有URL</span>
+          </button>
           <button
             type="button"
             id="drawer-clear-btn"
-            class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 hover:bg-surface transition-colors cursor-pointer"
+            class="inline-flex items-center gap-1 text-xs font-semibold px-2 py-1.5 rounded-lg text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 hover:bg-surface transition-colors cursor-pointer"
+            title="候補をすべてクリア"
           >
             <Icon name="trash" class="w-3.5 h-3.5" />
-            <span>全クリア</span>
+            <span class="hidden sm:inline">全クリア</span>
           </button>
           <button
             type="button"
@@ -52,6 +63,7 @@ import Icon from './Icon.astro';
         </div>
       </div>
 
+      <!-- Duplicate warning banner -->
       <div
         id="drawer-dup-banner"
         class="hidden px-4 py-2 bg-amber-50 dark:bg-amber-500/15 border-b border-amber-200 dark:border-amber-400/30 text-xs text-amber-800 dark:text-amber-200 items-center gap-2"
@@ -60,11 +72,97 @@ import Icon from './Icon.astro';
         <span>同一ショップの商品が複数含まれています。買いまわりは<strong>1ショップにつき1店舗カウント</strong>となります。</span>
       </div>
 
-      <div id="drawer-items-list" class="overflow-y-auto divide-y divide-border p-2 space-y-1 flex-1"></div>
+      <!-- Scrollable content -->
+      <div class="overflow-y-auto flex-1 divide-y divide-border">
+        <!-- Picked items -->
+        <div id="drawer-items-list" class="divide-y divide-border p-2 space-y-1"></div>
 
+        <!-- Other planned purchases & point simulator -->
+        <section class="p-3.5 sm:p-4 bg-surface-subtle/40 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-ink inline-flex items-center gap-1.5">
+              <Icon name="calculator" class="w-3.5 h-3.5 text-brand-text" />
+              <span>他の購入予定＆ポイント試算</span>
+            </h3>
+            <span id="sim-rate-pill" class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border text-ink-muted tabular-nums">
+              +0倍（上限7,000pt目安）
+            </span>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2.5 text-xs">
+            <label class="space-y-1">
+              <span class="text-[11px] font-semibold text-ink-muted block">他の購入予定ショップ数</span>
+              <div class="relative">
+                <input
+                  type="number"
+                  id="sim-extra-shops"
+                  min="0"
+                  max="10"
+                  step="1"
+                  inputmode="numeric"
+                  placeholder="0"
+                  class="w-full h-9 pl-3 pr-9 rounded-lg bg-surface border border-border-strong text-ink font-bold tabular-nums focus:border-brand focus:outline-none"
+                />
+                <span class="absolute right-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-subtle pointer-events-none">店舗</span>
+              </div>
+            </label>
+            <label class="space-y-1">
+              <span class="text-[11px] font-semibold text-ink-muted block">他の購入予定金額（合計）</span>
+              <div class="relative">
+                <span class="absolute left-2.5 top-1/2 -translate-y-1/2 text-[11px] text-ink-subtle pointer-events-none">¥</span>
+                <input
+                  type="number"
+                  id="sim-extra-amount"
+                  min="0"
+                  step="100"
+                  inputmode="numeric"
+                  placeholder="0"
+                  class="w-full h-9 pl-6 pr-3 rounded-lg bg-surface border border-border-strong text-ink font-bold tabular-nums focus:border-brand focus:outline-none"
+                />
+              </div>
+            </label>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2 text-xs">
+            <div class="bg-surface rounded-xl border border-border p-2.5">
+              <span class="text-[10px] text-ink-subtle block">買いまわり合計（他予定含む）</span>
+              <span class="font-extrabold text-sm text-ink tabular-nums">
+                <span id="sim-total-shops">0</span>店舗 / ¥<span id="sim-total-amount">0</span>
+              </span>
+            </div>
+            <div class="bg-surface rounded-xl border border-border p-2.5">
+              <span class="text-[10px] text-ink-subtle block">買いまわり還元目安</span>
+              <span class="font-extrabold text-sm text-emerald-700 dark:text-emerald-400 tabular-nums">
+                +<span id="sim-est-points">0</span>pt
+                <span id="sim-cap-badge" class="hidden ml-1 text-[10px] font-bold px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 dark:bg-amber-500/20 dark:text-amber-200">上限</span>
+              </span>
+            </div>
+          </div>
+
+          <div
+            id="sim-marginal-banner"
+            class="hidden rounded-xl border border-emerald-200 dark:border-emerald-500/30 bg-emerald-50/80 dark:bg-emerald-500/10 px-3 py-2 text-xs text-emerald-900 dark:text-emerald-200"
+          ></div>
+        </section>
+
+        <!-- Fill 1 more shop recommendations -->
+        <section id="drawer-rec-section" class="hidden p-3.5 sm:p-4 space-y-2.5">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-xs font-extrabold text-ink inline-flex items-center gap-1.5">
+              <Icon name="sparkles" class="w-3.5 h-3.5 text-pochi" />
+              <span>あと1店舗埋めるおすすめ（未選択ショップ）</span>
+            </h3>
+            <span class="text-[10px] text-ink-subtle">1,000円帯・高スコア順</span>
+          </div>
+          <div id="drawer-rec-list" class="space-y-2"></div>
+        </section>
+      </div>
+
+      <!-- Drawer footer -->
       <div class="px-4 py-3 border-t border-border bg-surface-subtle/60 flex items-center justify-between gap-4">
         <div class="text-xs text-ink-muted">
-          合計金額（<span id="drawer-total-items" class="tabular-nums">0</span>件）
+          カタログ候補（<span id="drawer-total-items" class="tabular-nums">0</span>件）
+          <span class="hidden sm:inline text-ink-subtle ml-1">/ 合計（他予定込）: ¥<span id="drawer-grand-total" class="tabular-nums">0</span></span>
         </div>
         <div class="text-lg font-extrabold text-brand-text tabular-nums">
           ¥<span id="drawer-total-price">0</span>
@@ -78,20 +176,20 @@ import Icon from './Icon.astro';
     id="shop-counter-bar"
     class="fixed bottom-0 inset-x-0 z-40 bg-stone-900/95 dark:bg-zinc-950/95 backdrop-blur-md text-white border-t border-stone-700/80 dark:border-zinc-800 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]"
   >
-    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3">
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-2 sm:gap-3">
       <button
         type="button"
         id="counter-toggle-btn"
         aria-expanded="false"
         aria-controls="counter-drawer"
-        class="flex-1 min-w-0 flex items-center gap-3 sm:gap-5 text-left cursor-pointer group"
+        class="flex-1 min-w-0 flex items-center gap-2.5 sm:gap-5 text-left cursor-pointer group"
       >
-        <div class="min-w-[6.5rem]">
+        <div class="min-w-[5.75rem] sm:min-w-[6.5rem]">
           <div class="flex items-baseline gap-1">
             <span class="font-extrabold text-lg leading-none tabular-nums" id="counter-shops">0</span>
             <span class="text-[11px] text-stone-300 font-medium">/ 10店舗</span>
           </div>
-          <div class="mt-1.5 w-24 h-1.5 bg-stone-700 rounded-full overflow-hidden">
+          <div class="mt-1.5 w-20 sm:w-24 h-1.5 bg-stone-700 rounded-full overflow-hidden">
             <div
               id="counter-progress-fill"
               class="h-full bg-amber-400 transition-all duration-300 rounded-full"
@@ -104,12 +202,19 @@ import Icon from './Icon.astro';
 
         <div class="min-w-0">
           <span class="text-stone-400 text-[10px] block leading-tight">
-            合計（<span id="counter-items" class="tabular-nums">0</span>件）
+            合計（<span id="counter-items" class="tabular-nums">0</span>件<span id="counter-extra-note" class="hidden">+他</span>）
           </span>
           <span class="font-extrabold text-sm sm:text-base tabular-nums leading-tight">
             ¥<span id="counter-total">0</span>
           </span>
         </div>
+
+        <span
+          id="counter-points-pill"
+          class="hidden shrink-0 items-center gap-0.5 text-[10px] sm:text-xs bg-emerald-500/20 text-emerald-300 border border-emerald-400/35 px-2 py-0.5 rounded-full font-bold tabular-nums"
+        >
+          +<span id="counter-points-val">0</span>pt
+        </span>
 
         <span
           id="counter-dup-warning"
@@ -127,7 +232,7 @@ import Icon from './Icon.astro';
           id="counter-open-label"
           class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white inline-flex items-center gap-1 transition-colors cursor-pointer"
         >
-          <span class="hidden sm:inline">候補一覧</span>
+          <span class="hidden sm:inline">候補・試算</span>
           <span class="sm:hidden">一覧</span>
           <span id="counter-chevron" class="inline-flex transition-transform duration-200">
             <Icon name="chevron-up" class="w-3.5 h-3.5" />
@@ -139,17 +244,42 @@ import Icon from './Icon.astro';
 </div>
 
 <script>
+  import type { CatalogItem } from '../lib/types';
   import {
     picksStore,
+    extraPlanStore,
     removePick,
     clearPicks,
-    getStoreStats,
+    setExtraPlan,
+    restorePicksFromIds,
+    calculateKaimawariStats,
     initStoresFromStorage,
   } from '../stores/userState';
-  import { escapeHtml } from '../lib/renderCard';
+  import { escapeHtml, getScoreBadgeClasses } from '../lib/renderCard';
   import { renderIconSvg } from '../lib/icons';
+  import { showToast } from '../lib/buttonSync';
 
   let isOpen = false;
+  let cachedCatalog: CatalogItem[] | null = null;
+  let loadingCatalog: Promise<CatalogItem[]> | null = null;
+
+  function fetchCatalog(base: string): Promise<CatalogItem[]> {
+    if (cachedCatalog) return Promise.resolve(cachedCatalog);
+    if (loadingCatalog) return loadingCatalog;
+    loadingCatalog = fetch(`${base}/items.json`)
+      .then((res) => {
+        if (!res.ok) throw new Error('Failed to load items.json');
+        return res.json() as Promise<CatalogItem[]>;
+      })
+      .then((data) => {
+        cachedCatalog = data;
+        return data;
+      })
+      .finally(() => {
+        loadingCatalog = null;
+      });
+    return loadingCatalog;
+  }
 
   function setDrawerOpen(open: boolean) {
     isOpen = open;
@@ -173,59 +303,190 @@ import Icon from './Icon.astro';
     if (chevron) {
       chevron.classList.toggle('rotate-180', open);
     }
+
+    if (open) {
+      const base = document.body.dataset.base ?? '';
+      void fetchCatalog(base)
+        .then(() => renderRecommendations())
+        .catch(() => {});
+    }
+  }
+
+  function renderRecommendations() {
+    const recSection = document.getElementById('drawer-rec-section');
+    const recList = document.getElementById('drawer-rec-list');
+    if (!recSection || !recList || !cachedCatalog) return;
+
+    const stats = calculateKaimawariStats();
+    if (stats.totalShops >= 10) {
+      recSection.classList.add('hidden');
+      recList.innerHTML = '';
+      return;
+    }
+
+    const pickedShopIds = new Set(stats.picks.map((p) => p.shopId));
+    const candidates = cachedCatalog
+      .filter((item) => !pickedShopIds.has(item.shopId))
+      .sort((a, b) => {
+        const aTier = a.price === 1000 ? 0 : a.price <= 1200 ? 1 : 2;
+        const bTier = b.price === 1000 ? 0 : b.price <= 1200 ? 1 : 2;
+        if (aTier !== bTier) return aTier - bTier;
+        return b.score - a.score || a.price - b.price;
+      })
+      .slice(0, 3);
+
+    if (candidates.length === 0) {
+      recSection.classList.add('hidden');
+      return;
+    }
+
+    const base = document.body.dataset.base ?? '';
+    recSection.classList.remove('hidden');
+    recList.innerHTML = candidates
+      .map((item) => {
+        const targetUrl = item.shortUrl ?? item.affiliateUrl;
+        const detailUrl = `${base}/item/${item.id}/`;
+        const thumb = item.imageUrl
+          ? `<img src="${escapeHtml(item.imageUrl)}" alt="" class="w-11 h-11 rounded-lg object-contain bg-white border border-border p-0.5 shrink-0" />`
+          : `<div class="w-11 h-11 rounded-lg bg-surface-subtle border border-border flex items-center justify-center shrink-0 text-ink-subtle">${renderIconSvg('shopping-bag', 'w-4 h-4')}</div>`;
+
+        return `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-surface-subtle/50 border border-border/80">
+          <a href="${escapeHtml(detailUrl)}" class="shrink-0">${thumb}</a>
+          <div class="min-w-0 flex-1">
+            <a href="${escapeHtml(detailUrl)}" class="text-xs font-bold text-ink line-clamp-1 hover:text-brand-text">${escapeHtml(item.title)}</a>
+            <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+              <span class="px-1.5 py-0.2 rounded text-[10px] font-extrabold tabular-nums ${getScoreBadgeClasses(item.score)}">${item.score}点</span>
+              <span class="text-[11px] font-extrabold text-brand-text tabular-nums">¥${item.price.toLocaleString('ja-JP')}</span>
+              <span class="text-[10px] text-ink-subtle truncate max-w-[9rem]">${escapeHtml(item.shopName)}</span>
+            </div>
+          </div>
+          <button
+            type="button"
+            data-pick-btn
+            data-pick-style="compact"
+            data-id="${escapeHtml(item.id)}"
+            data-shop-id="${escapeHtml(item.shopId)}"
+            data-shop-name="${escapeHtml(item.shopName)}"
+            data-price="${item.price}"
+            data-title="${escapeHtml(item.title)}"
+            data-target-url="${escapeHtml(targetUrl)}"
+            data-image-url="${escapeHtml(item.imageUrl ?? '')}"
+            aria-pressed="false"
+            class="px-2.5 py-1.5 rounded-lg border text-[11px] font-bold inline-flex items-center gap-1 transition-all cursor-pointer shrink-0 bg-surface text-ink border-border-strong hover:bg-surface-subtle"
+          >
+            ${renderIconSvg('plus', 'w-3 h-3')}
+            <span>追加</span>
+          </button>
+        </div>`;
+      })
+      .join('');
   }
 
   function renderCounter() {
-    const stats = getStoreStats();
+    const stats = calculateKaimawariStats();
     const base = document.body.dataset.base ?? '';
 
     const shopsEl = document.getElementById('counter-shops');
     const itemsEl = document.getElementById('counter-items');
     const totalEl = document.getElementById('counter-total');
+    const extraNoteEl = document.getElementById('counter-extra-note');
     const dupEl = document.getElementById('counter-dup-warning');
     const progressEl = document.getElementById('counter-progress-fill');
+    const pointsPill = document.getElementById('counter-points-pill');
+    const pointsVal = document.getElementById('counter-points-val');
 
     const drawerPill = document.getElementById('drawer-count-pill');
     const drawerDupBanner = document.getElementById('drawer-dup-banner');
     const drawerList = document.getElementById('drawer-items-list');
     const drawerTotalItems = document.getElementById('drawer-total-items');
     const drawerTotalPrice = document.getElementById('drawer-total-price');
+    const drawerGrandTotal = document.getElementById('drawer-grand-total');
 
-    if (shopsEl) shopsEl.textContent = String(stats.uniqueShops);
+    const simShopsInput = document.getElementById('sim-extra-shops') as HTMLInputElement | null;
+    const simAmountInput = document.getElementById('sim-extra-amount') as HTMLInputElement | null;
+    const simRatePill = document.getElementById('sim-rate-pill');
+    const simTotalShops = document.getElementById('sim-total-shops');
+    const simTotalAmount = document.getElementById('sim-total-amount');
+    const simEstPoints = document.getElementById('sim-est-points');
+    const simCapBadge = document.getElementById('sim-cap-badge');
+    const simMarginalBanner = document.getElementById('sim-marginal-banner');
+
+    if (shopsEl) shopsEl.textContent = String(stats.totalShops);
     if (itemsEl) itemsEl.textContent = String(stats.itemCount);
-    if (totalEl) totalEl.textContent = stats.totalPrice.toLocaleString('ja-JP');
+    if (totalEl) totalEl.textContent = stats.totalAmount.toLocaleString('ja-JP');
+    if (extraNoteEl) {
+      extraNoteEl.classList.toggle('hidden', stats.extraShops === 0 && stats.extraAmount === 0);
+    }
+
+    if (pointsPill && pointsVal) {
+      pointsVal.textContent = stats.estimatedPoints.toLocaleString('ja-JP');
+      const showPoints = stats.estimatedPoints > 0;
+      pointsPill.classList.toggle('hidden', !showPoints);
+      pointsPill.classList.toggle('inline-flex', showPoints);
+    }
+
     if (dupEl) {
       dupEl.classList.toggle('hidden', !stats.hasDuplicates);
       dupEl.classList.toggle('inline-flex', stats.hasDuplicates);
     }
 
     if (progressEl) {
-      const pct = Math.min(100, (stats.uniqueShops / 10) * 100);
+      const pct = Math.min(100, (stats.totalShops / 10) * 100);
       progressEl.style.width = `${pct}%`;
       progressEl.className = `h-full transition-all duration-300 rounded-full ${
-        stats.uniqueShops >= 10 ? 'bg-emerald-400' : 'bg-amber-400'
+        stats.totalShops >= 10 ? 'bg-emerald-400' : 'bg-amber-400'
       }`;
     }
 
     if (drawerPill) {
-      drawerPill.textContent = `${stats.uniqueShops}店舗 / ${stats.itemCount}件`;
+      drawerPill.textContent =
+        stats.extraShops > 0
+          ? `${stats.totalShops}店舗（他+${stats.extraShops}） / ${stats.itemCount}件`
+          : `${stats.uniqueShops}店舗 / ${stats.itemCount}件`;
     }
     if (drawerDupBanner) {
       drawerDupBanner.classList.toggle('hidden', !stats.hasDuplicates);
       drawerDupBanner.classList.toggle('flex', stats.hasDuplicates);
     }
-    if (drawerTotalItems) {
-      drawerTotalItems.textContent = String(stats.itemCount);
+    if (drawerTotalItems) drawerTotalItems.textContent = String(stats.itemCount);
+    if (drawerTotalPrice) drawerTotalPrice.textContent = stats.totalPrice.toLocaleString('ja-JP');
+    if (drawerGrandTotal) drawerGrandTotal.textContent = stats.totalAmount.toLocaleString('ja-JP');
+
+    if (simShopsInput && document.activeElement !== simShopsInput) {
+      simShopsInput.value = stats.extraShops > 0 ? String(stats.extraShops) : '';
     }
-    if (drawerTotalPrice) {
-      drawerTotalPrice.textContent = stats.totalPrice.toLocaleString('ja-JP');
+    if (simAmountInput && document.activeElement !== simAmountInput) {
+      simAmountInput.value = stats.extraAmount > 0 ? String(stats.extraAmount) : '';
+    }
+    if (simRatePill) {
+      simRatePill.textContent = `+${stats.bonusPercent}倍（上限7,000pt目安）`;
+    }
+    if (simTotalShops) simTotalShops.textContent = String(stats.totalShops);
+    if (simTotalAmount) simTotalAmount.textContent = stats.totalAmount.toLocaleString('ja-JP');
+    if (simEstPoints) simEstPoints.textContent = stats.estimatedPoints.toLocaleString('ja-JP');
+    if (simCapBadge) simCapBadge.classList.toggle('hidden', !stats.isCapped);
+
+    if (simMarginalBanner) {
+      if (stats.totalShops >= 10) {
+        simMarginalBanner.classList.remove('hidden');
+        simMarginalBanner.innerHTML = `🎉 <strong>10店舗完走！</strong> 最大倍率（+9倍）に到達しています。`;
+      } else if (stats.totalShops >= 1 && stats.totalAmount > 0) {
+        simMarginalBanner.classList.remove('hidden');
+        if (stats.marginalNetCost <= 0) {
+          simMarginalBanner.innerHTML = `💡 あと1店舗（1,000円）足すと <strong>+${stats.marginalPoints.toLocaleString('ja-JP')}pt</strong> 増加 → <strong>実質タダ（+${Math.abs(stats.marginalNetCost).toLocaleString('ja-JP')}ptお得）！</strong>`;
+        } else {
+          simMarginalBanner.innerHTML = `💡 あと1店舗（1,000円）足すと <strong>+${stats.marginalPoints.toLocaleString('ja-JP')}pt</strong> 増加 → 実質負担 約<strong>¥${stats.marginalNetCost.toLocaleString('ja-JP')}</strong>`;
+        }
+      } else {
+        simMarginalBanner.classList.add('hidden');
+      }
     }
 
     if (drawerList) {
       if (stats.picks.length === 0) {
-        drawerList.innerHTML = `<div class="py-8 px-4 text-center text-sm text-ink-muted">
-          <p class="font-semibold text-ink mb-1">まだ候補がありません</p>
-          <p class="text-xs">商品カードの「候補に追加」を押すと、ここに店舗数と合計金額がまとまります。</p>
+        drawerList.innerHTML = `<div class="py-6 px-4 text-center text-sm text-ink-muted">
+          <p class="font-semibold text-ink mb-1">まだカタログ候補がありません</p>
+          <p class="text-xs">商品カードの「候補に追加」を押すか、下の「他の購入予定」にショップ数を入力するとポイント試算ができます。</p>
         </div>`;
       } else {
         drawerList.innerHTML = stats.picks
@@ -277,6 +538,88 @@ import Icon from './Icon.astro';
           .join('');
       }
     }
+
+    if (cachedCatalog && isOpen) {
+      renderRecommendations();
+    }
+  }
+
+  async function maybeRestoreFromUrl() {
+    const params = new URLSearchParams(window.location.search);
+    const picksParam = params.get('picks');
+    const extraShopsParam = params.get('extraShops');
+    const extraAmountParam = params.get('extraAmount');
+    if (!picksParam && !extraShopsParam && !extraAmountParam) return;
+
+    const base = document.body.dataset.base ?? '';
+    let restoredCount = 0;
+
+    if (picksParam) {
+      const ids = picksParam
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (ids.length > 0) {
+        try {
+          const catalog = await fetchCatalog(base);
+          restoredCount = restorePicksFromIds(catalog, ids);
+        } catch {
+          // ignore network error
+        }
+      }
+    }
+
+    if (extraShopsParam || extraAmountParam) {
+      setExtraPlan({
+        extraShops: Number(extraShopsParam ?? 0),
+        extraAmount: Number(extraAmountParam ?? 0),
+      });
+    }
+
+    // Strip share params so reloads don't overwrite user edits
+    params.delete('picks');
+    params.delete('extraShops');
+    params.delete('extraAmount');
+    const qs = params.toString();
+    const cleanUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;
+    window.history.replaceState(null, '', cleanUrl);
+
+    if (restoredCount > 0) {
+      showToast(`共有された候補リスト（${restoredCount}件）を読み込みました`, 3200);
+    } else if (extraShopsParam || extraAmountParam) {
+      showToast('共有されたポイント試算条件を読み込みました', 2800);
+    }
+  }
+
+  async function copyShareUrl() {
+    const stats = calculateKaimawariStats();
+    const base = document.body.dataset.base ?? '';
+    const url = new URL(`${window.location.origin}${base}/`);
+    if (stats.picks.length > 0) {
+      url.searchParams.set('picks', stats.picks.map((p) => p.id).join(','));
+    }
+    if (stats.extraShops > 0) url.searchParams.set('extraShops', String(stats.extraShops));
+    if (stats.extraAmount > 0) url.searchParams.set('extraAmount', String(stats.extraAmount));
+
+    if (stats.picks.length === 0 && stats.extraShops === 0 && stats.extraAmount === 0) {
+      showToast('共有する候補または試算条件がありません');
+      return;
+    }
+
+    const shareStr = url.toString();
+    try {
+      await navigator.clipboard.writeText(shareStr);
+      const label = document.getElementById('drawer-share-label');
+      if (label) {
+        label.textContent = 'コピー完了';
+        window.setTimeout(() => {
+          label.textContent = '共有URL';
+        }, 1800);
+      }
+      showToast('候補リストの共有URLをコピーしました');
+    } catch {
+      window.prompt('以下のURLをコピーして共有してください:', shareStr);
+    }
   }
 
   function initShopCounter() {
@@ -284,6 +627,7 @@ import Icon from './Icon.astro';
     const wrapper = document.getElementById('shop-counter-wrapper');
     if (!wrapper || wrapper.dataset.bound === '1') {
       renderCounter();
+      void maybeRestoreFromUrl();
       return;
     }
     wrapper.dataset.bound = '1';
@@ -302,6 +646,10 @@ import Icon from './Icon.astro';
     });
     document.getElementById('drawer-clear-btn')?.addEventListener('click', () => {
       clearPicks();
+      showToast('候補リストをクリアしました');
+    });
+    document.getElementById('drawer-share-btn')?.addEventListener('click', () => {
+      void copyShareUrl();
     });
     document.getElementById('drawer-items-list')?.addEventListener('click', (e) => {
       const target = e.target as HTMLElement | null;
@@ -311,15 +659,31 @@ import Icon from './Icon.astro';
       }
     });
 
+    const simShopsInput = document.getElementById('sim-extra-shops') as HTMLInputElement | null;
+    const simAmountInput = document.getElementById('sim-extra-amount') as HTMLInputElement | null;
+    const handleSimInput = () => {
+      setExtraPlan({
+        extraShops: Number(simShopsInput?.value ?? 0),
+        extraAmount: Number(simAmountInput?.value ?? 0),
+      });
+    };
+    simShopsInput?.addEventListener('input', handleSimInput);
+    simAmountInput?.addEventListener('input', handleSimInput);
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isOpen) setDrawerOpen(false);
     });
     document.addEventListener('astro:after-swap', () => {
       setDrawerOpen(false);
     });
+    document.addEventListener('astro:page-load', () => {
+      void maybeRestoreFromUrl();
+    });
 
     picksStore.subscribe(() => renderCounter());
+    extraPlanStore.subscribe(() => renderCounter());
     renderCounter();
+    void maybeRestoreFromUrl();
   }
 
   initShopCounter();

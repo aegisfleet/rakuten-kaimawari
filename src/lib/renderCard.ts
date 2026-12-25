@@ -135,10 +135,23 @@ export function renderItemCardHtml(item: CatalogItem, opts: RenderCardOptions): 
     ${tagsHtml}
 
     <div class="item-card-actions mt-auto pt-3 border-t border-border space-y-2">
-      <p class="item-card-shop text-[11px] text-ink-subtle truncate flex items-center gap-1">
-        ${renderIconSvg('store', 'w-3 h-3 shrink-0')}
-        <span class="truncate">${escapeHtml(item.shopName)}</span>
-      </p>
+      <div class="flex items-center justify-between gap-2 min-w-0">
+        <p class="item-card-shop text-[11px] text-ink-subtle truncate flex items-center gap-1 min-w-0">
+          ${renderIconSvg('store', 'w-3 h-3 shrink-0')}
+          <span class="truncate">${escapeHtml(item.shopName)}</span>
+        </p>
+        <button
+          type="button"
+          data-compare-btn
+          data-item-id="${escapeHtml(item.id)}"
+          aria-pressed="false"
+          aria-label="比較リストに追加"
+          class="shrink-0 inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-[11px] font-semibold transition-colors cursor-pointer bg-surface text-ink-muted border-border hover:text-ink hover:border-border-strong"
+        >
+          ${renderIconSvg('scale', 'w-3 h-3')}
+          <span>比較</span>
+        </button>
+      </div>
 
       <div class="item-card-buttons flex items-center gap-2">
         <button

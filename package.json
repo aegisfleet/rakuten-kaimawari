@@ -10,6 +10,7 @@
     "check": "astro check"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "@tailwindcss/vite": "^4.1.0",
     "astro": "^7.5.3",
     "nanostores": "^1.5.5",
