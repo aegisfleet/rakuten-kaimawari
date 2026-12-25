@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "コンビニの買い物やランチバッグに便利な防水・撥水仕様のコンパクトエコバッグ。男女兼用・レビュー33件。",
   "unitPrice": "1個1,000円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "雑貨店・アパレルの撥水折りたたみエコバッグ相場（800〜1,500円）の標準帯"
+  },
   "verdict": "雨の日でも気兼ねなく使える撥水素材で1,000円ポッキリ。カバンに常備するサブ枠にぴったり。",
   "score": 73,
   "scoreBreakdown": {

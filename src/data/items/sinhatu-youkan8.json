@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "北海道産小豆を使ったスティック状の個包装ミニ羊羹8個入り。お茶請けやエネルギー補給・防災非常食に便利。",
   "unitPrice": "1個あたり125円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパー・コンビニのひとくち羊羹相場（100〜150円/個）と同等"
+  },
   "verdict": "常温で長持ちし普段のおやつにも備蓄にもなる1,000円ポッキリ枠。ポイント倍率アップ時ならさらにお得。",
   "score": 75,
   "scoreBreakdown": {

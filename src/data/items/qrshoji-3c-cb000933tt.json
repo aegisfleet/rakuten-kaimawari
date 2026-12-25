@@ -18,6 +18,10 @@
   "commissionRate": 2.0,
   "summary": "QC3.0・3.0A急速充電対応の高耐久マカロンカラーType-Cケーブル1m×3本セット。レビュー90件・送料無料。",
   "unitPrice": "1本あたり約427円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "量販店のUSB-C急速ケーブル相場（600〜1,000円/本）より安め"
+  },
   "verdict": "見た目もわかりやすく色分けできる1mケーブル3本組。家族共用やデスク周りの整理用に便利。",
   "score": 73,
   "scoreBreakdown": {

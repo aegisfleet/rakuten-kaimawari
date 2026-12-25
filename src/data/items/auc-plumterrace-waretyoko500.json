@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "訳あり大容量375gの割れチョコまたは360gひねりチョコ。ポスト投函の送料無料で自宅用おやつに手軽。",
   "unitPrice": "100gあたり約373円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパーの板チョコ・専門店の割れチョコ相場（100g約350〜500円）の標準帯"
+  },
   "verdict": "カカオ高騰の中でも100g約373円と良心的。おやつ枠として店舗数を増やしたい時に使いやすい。",
   "score": 70,
   "scoreBreakdown": {

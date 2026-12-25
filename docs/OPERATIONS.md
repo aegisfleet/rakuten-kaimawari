@@ -63,6 +63,7 @@
 | `commissionRate` | number | △ | アフィリエイト料率（%・0〜50） |
 | `summary` | string | ○ | 内容量・特徴・レビュー件数の簡潔な要約 |
 | `unitPrice` | string | ○ | 実質単価の目安（例: `1包あたり約9.0円`） |
+| `priceBenchmark` | object | △ | 一般相場との比較（`verdict`: `cheaper`/`average`/`higher`、`reference`: 具体的な比較対象と相場目安）。新規追加・更新時は原則記入 |
 | `verdict` | string | ○ | 買いまわり目線での評価コメント |
 | `score` | int | ○ | `0`〜`100`。`scoreBreakdown` の5項目合計と厳密一致 |
 | `scoreBreakdown` | object | ○ | 下記「5. 採点基準」参照 |
@@ -87,6 +88,10 @@
   "commissionRate": 20.0,
   "summary": "お弁当や毎日の食卓に便利な5種類の個包装ふりかけ詰め合わせ。レビュー1,400件超・メール便送料無料1,000円。",
   "unitPrice": "1種あたり200円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパーの個包装ふりかけ（150〜250円/袋）とほぼ同等・送料無料で食べ比べ向き"
+  },
   "verdict": "食べ比べできて常温保存もOK。レビュー実績が厚く1,000円ポッキリで店舗数を埋めやすい厳選食品枠。",
   "score": 86,
   "scoreBreakdown": {
@@ -157,6 +162,10 @@ for fp in sorted(Path("src/data/items").glob("*.json")):
     if d.get("imageUrl"):
         assert "default_image.gif" not in d["imageUrl"], f"{fp.name}: default_image.gif used"
         assert "hbb.afl.rakuten.co.jp" not in d["imageUrl"], f"{fp.name}: use direct thumbnail.image.rakuten.co.jp URL"
+    if d.get("priceBenchmark"):
+        bm = d["priceBenchmark"]
+        assert bm.get("verdict") in {"cheaper", "average", "higher"}, f"{fp.name}: invalid priceBenchmark.verdict"
+        assert isinstance(bm.get("reference"), str) and bm["reference"].strip(), f"{fp.name}: empty priceBenchmark.reference"
     cats[d["category"]] = cats.get(d["category"], 0) + 1
     if d["status"] == "active":
         active += 1

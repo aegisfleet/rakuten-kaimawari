@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "本場さぬきの半生うどん950g（約10人前）。ポスト投函便で受け取りやすい買いまわり超定番。",
   "unitPrice": "1人前あたり約100円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパーの半生讃岐うどん相場（150〜250円/人前）より割安"
+  },
   "verdict": "レビュー1.6万件超＆1食約100円・ポスト投函対応と隙なし。迷ったら候補に入れたい高評価品。",
   "score": 89,
   "scoreBreakdown": {

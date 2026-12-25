@@ -18,6 +18,10 @@
   "commissionRate": 3.0,
   "summary": "収納時に場所を取らない圧縮パック仕様の食器洗いスポンジ24個セット（3色各8個）。レビュー11件。",
   "unitPrice": "1個あたり50円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "ドラッグストア・100均のキッチンスポンジ相場（70〜110円/個）より安め"
+  },
   "verdict": "1個50円で色分けもできる高コスパ消耗品。圧縮でかさばらず気兼ねなく交換できるのが強み。",
   "score": 77,
   "scoreBreakdown": {

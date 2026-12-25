@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "マイボトルや冷茶にもサッと溶ける個包装スティック煎茶パウダー105包。レビュー298件・送料無料。",
   "unitPrice": "1包あたり約11.4円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパーの個包装スティック緑茶相場（20〜35円/包）より約半額と割安"
+  },
   "verdict": "急須いらず・茶殻ゼロで1杯約11円。毎日の仕事中や外出時のマイボトル需要に最適。",
   "score": 82,
   "scoreBreakdown": {

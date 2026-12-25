@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "つぶあん・カスタード・宇治抹茶・白バラ牛乳の4種を楽しめる個包装クロワッサン鯛焼き。",
   "unitPrice": "1個あたり250円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "店頭のクロワッサン鯛焼き相場（200〜300円/個）と同等。送料無料の店舗稼ぎ向き"
+  },
   "verdict": "送料込み1個250円で店頭相場並み。お得感より「甘いものついで買い」の店舗数調整向き。",
   "score": 67,
   "scoreBreakdown": {

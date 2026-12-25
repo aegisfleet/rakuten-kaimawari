@@ -18,6 +18,10 @@
   "commissionRate": 10.0,
   "summary": "充電しながら使える折りたたみ式の卓上スマホスタンド。iPhone・iPad対応で1,000円ポッキリ・送料無料。",
   "unitPrice": "1台 1,000円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "家電量販店・ECの高さ調整付きスマホスタンド相場（800〜1,500円）の標準帯"
+  },
   "verdict": "デスク用・持ち運び用どちらにも使える定番ガジェット。ポイント倍率アップ対象になることも多く買いまわり向き。",
   "score": 80,
   "scoreBreakdown": {

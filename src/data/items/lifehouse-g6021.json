@@ -18,6 +18,10 @@
   "commissionRate": 5.0,
   "summary": "生ゴミ・おむつ・ペットの処理に使える防臭袋SSサイズ300枚入り。防災備蓄としても役立つ大容量パック。",
   "unitPrice": "1枚あたり約6.6円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "ドラッグストアのBOS等防臭袋SS相場（9〜12円/枚）より約3割安"
+  },
   "verdict": "1枚約6.6円で臭い漏れ対策ができる高実用アイテム。価格は2,000円近いが毎日消費する家庭には鉄板。",
   "score": 74,
   "scoreBreakdown": {

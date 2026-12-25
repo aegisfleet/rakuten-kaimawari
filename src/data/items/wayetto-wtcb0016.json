@@ -18,6 +18,10 @@
   "commissionRate": 5.0,
   "summary": "最大5A急速充電・データ転送対応の高耐久ナイロン編みUSB-A to Cケーブル。スマホ・Switch・iPad等の予備用に。",
   "unitPrice": "1本 1,000円",
+  "priceBenchmark": {
+    "verdict": "higher",
+    "reference": "汎用USB-Cケーブル相場（300〜600円/本）より高め。高耐久ナイロン仕様の1,000円調整枠"
+  },
   "verdict": "断線しにくいナイロン編み仕様が1,000円ポッキリ・送料無料。職場や旅行カバン用の予備にぴったり。",
   "score": 74,
   "scoreBreakdown": {

@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "澤井珈琲の4種（ライト・マイルド・ビター・アニバーサリー）計16袋の飲み比べセット。",
   "unitPrice": "1杯あたり約62.5円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパー・専門店のドリップコーヒー相場（50〜80円/杯）の標準帯"
+  },
   "verdict": "レビュー5,600件超の定番消耗品。専門店ドリップが送料込み1杯62.5円でムダ買いになりにくい。",
   "score": 82,
   "scoreBreakdown": {

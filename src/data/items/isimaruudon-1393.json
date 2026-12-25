@@ -18,6 +18,10 @@
   "commissionRate": 20.0,
   "summary": "老舗・石丸製麺の包丁切り半生讃岐うどん6人前＋めんつゆ付き。保存料不使用でレビュー389件・送料無料。",
   "unitPrice": "1食あたり約167円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパーの半生讃岐うどん・つゆ付き相場（200〜300円/食）より安め"
+  },
   "verdict": "つゆ付き6人前で1,000円ポッキリは抜群の実用性。高料率も嬉しい買いまわりの定番麺枠。",
   "score": 84,
   "scoreBreakdown": {

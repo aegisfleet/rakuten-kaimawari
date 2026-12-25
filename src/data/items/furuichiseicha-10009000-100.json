@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "カフェイン控えめで香ばしい鹿児島県産ほうじ茶の大容量100袋入り。ホットも水出しも楽しめるメール便送料無料品。",
   "unitPrice": "1包あたり約14円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパーの国産ほうじ茶ティーバッグ相場（20〜35円/包）より割安"
+  },
   "verdict": "1杯約14円の抜群の単価。夜のリラックスタイムやマイボトル用に常備しておくと重宝する。",
   "score": 76,
   "scoreBreakdown": {

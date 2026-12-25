@@ -18,6 +18,10 @@
   "commissionRate": 10.0,
   "summary": "本格博多豚骨ラーメン6人前が送料込み1,000円。レビュー2,700件超の人気お取り寄せセット。",
   "unitPrice": "1食あたり約167円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "お取り寄せ豚骨ラーメン相場（250〜400円/食）より安め"
+  },
   "verdict": "ご当地ラーメンが1食約167円・送料無料と単価優秀。レビュー実績も豊富で買いまわりの鉄板。",
   "score": 80,
   "scoreBreakdown": {

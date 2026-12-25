@@ -18,6 +18,10 @@
   "commissionRate": 8.0,
   "summary": "USB-C×2＋USB-A×1の3ポート構成で最大65W出力のGaN充電器。ノートPCやスマホ充電に対応しメーカー公式で安心。",
   "unitPrice": "1台 1,980円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "家電量販店のPD65W GaN 3ポート充電器相場（3,000〜4,500円）より大幅割安"
+  },
   "verdict": "PD65W・3ポートのGaN充電器がメーカー公式で1,980円・送料無料は破格。ガジェット好きの買いまわり大本命。",
   "score": 80,
   "scoreBreakdown": {

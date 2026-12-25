@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "業務用で定評のある日本食研のレトルトカレー4袋セット。レビュー4,100件超の定番ストック飯。",
   "unitPrice": "1袋あたり275円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパーの中価格帯レトルトカレー（200〜300円/袋）とほぼ同等"
+  },
   "verdict": "1袋275円で本格的な欧風カレーが手軽に楽しめる。1,100円と買いまわり条件を最小コストで満たせる優秀枠。",
   "score": 81,
   "scoreBreakdown": {

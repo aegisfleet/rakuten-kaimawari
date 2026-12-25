@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "アーモンド・カシューナッツ・くるみ等にジャイアントコーンや落花生を加えた7種500gパック。",
   "unitPrice": "100gあたり200円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパー・コンビニのミックスナッツ相場（100g約300〜450円）より安め"
+  },
   "verdict": "送料込み100g200円は高コスパ。落花生・ジャイアントコーン配合でボリューム重視の人向け。",
   "score": 79,
   "scoreBreakdown": {

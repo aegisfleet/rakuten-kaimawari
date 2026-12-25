@@ -1,4 +1,4 @@
-import type { CatalogItem, CategoryInfo } from './types';
+import type { CatalogItem, CategoryInfo, PriceBenchmarkVerdict } from './types';
 import { renderIconSvg } from './icons';
 
 export function escapeHtml(str: string): string {
@@ -21,6 +21,32 @@ export function getScoreBadgeClasses(score: number): string {
     return 'bg-amber-500 text-white dark:bg-amber-400 dark:text-zinc-950';
   }
   return 'bg-stone-600 text-white dark:bg-zinc-600 dark:text-zinc-100';
+}
+
+export function getPriceBenchmarkMeta(verdict: PriceBenchmarkVerdict): {
+  label: string;
+  badgeClass: string;
+} {
+  switch (verdict) {
+    case 'cheaper':
+      return {
+        label: '相場より安め',
+        badgeClass:
+          'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+      };
+    case 'higher':
+      return {
+        label: '相場より高め',
+        badgeClass:
+          'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+      };
+    default:
+      return {
+        label: '相場並み',
+        badgeClass:
+          'bg-stone-100 text-stone-700 border-stone-200 dark:bg-zinc-800 dark:text-zinc-300 dark:border-zinc-700',
+      };
+  }
 }
 
 export interface RenderCardOptions {
@@ -119,14 +145,27 @@ export function renderItemCardHtml(item: CatalogItem, opts: RenderCardOptions): 
       </a>
     </h2>
 
-    <div class="flex items-baseline gap-2 flex-wrap">
+    <div class="flex items-baseline gap-1.5 flex-wrap">
       <span class="text-xl sm:text-2xl font-extrabold text-brand-text tabular-nums tracking-tight">
         ¥${item.price.toLocaleString('ja-JP')}
       </span>
       <span class="text-[11px] font-semibold text-ink-muted bg-surface-subtle px-2 py-0.5 rounded-md border border-border">
         ${escapeHtml(item.unitPrice)}
       </span>
+      ${
+        item.priceBenchmark
+          ? (() => {
+              const bm = getPriceBenchmarkMeta(item.priceBenchmark.verdict);
+              return `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${bm.badgeClass}">${bm.label}</span>`;
+            })()
+          : ''
+      }
     </div>
+    ${
+      item.priceBenchmark
+        ? `<p class="text-[11px] text-ink-subtle leading-snug line-clamp-1" title="${escapeHtml(item.priceBenchmark.reference)}">比較: ${escapeHtml(item.priceBenchmark.reference)}</p>`
+        : ''
+    }
 
     <p class="text-xs text-ink-muted leading-relaxed line-clamp-2">
       ${escapeHtml(item.verdict)}

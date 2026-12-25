@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "奥歯や歯間の部分磨きに便利な歯科専用ワンタフトブラシ6本（キャップ1個付き）。",
   "unitPrice": "1本あたり約167円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "歯科医院・ドラッグストアのワンタフトブラシ相場（250〜350円/本）より安め"
+  },
   "verdict": "歯科専用ブラシが送料込み1本約167円とドラッグストア相場より割安。劣化しない消耗品でムダなし。",
   "score": 76,
   "scoreBreakdown": {

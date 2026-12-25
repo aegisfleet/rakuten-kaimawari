@@ -15,6 +15,13 @@ export interface ScoreBreakdown {
   bonus: number;
 }
 
+export type PriceBenchmarkVerdict = 'cheaper' | 'average' | 'higher';
+
+export interface PriceBenchmark {
+  verdict: PriceBenchmarkVerdict;
+  reference: string;
+}
+
 export interface CatalogItem {
   id: string;
   title: string;
@@ -31,6 +38,7 @@ export interface CatalogItem {
   commissionRate?: number;
   summary: string;
   unitPrice: string;
+  priceBenchmark?: PriceBenchmark;
   verdict: string;
   score: number;
   scoreBreakdown: ScoreBreakdown;

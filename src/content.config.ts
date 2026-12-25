@@ -10,6 +10,11 @@ const scoreBreakdownSchema = z.object({
   bonus: z.number().min(0).max(10),
 });
 
+const priceBenchmarkSchema = z.object({
+  verdict: z.enum(['cheaper', 'average', 'higher']),
+  reference: z.string().min(1),
+});
+
 const items = defineCollection({
   loader: glob({ pattern: '**/*.json', base: './src/data/items' }),
   schema: z.object({
@@ -36,6 +41,7 @@ const items = defineCollection({
     commissionRate: z.number().min(0).max(50).optional(),
     summary: z.string().min(1),
     unitPrice: z.string().min(1),
+    priceBenchmark: priceBenchmarkSchema.optional(),
     verdict: z.string().min(1),
     score: z.number().int().min(0).max(100),
     scoreBreakdown: scoreBreakdownSchema,

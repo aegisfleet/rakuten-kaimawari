@@ -18,6 +18,10 @@
   "commissionRate": 5.0,
   "summary": "レビュー83,000件突破の超定番・国産雑穀米「三十雑穀」。毎日の白米に混ぜて炊くだけで手軽に栄養アップ。",
   "unitPrice": "1袋 1,000円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "ドラッグストア・ECの国産雑穀米300g相場（800〜1,200円）の標準帯"
+  },
   "verdict": "レビュー8.3万件超の圧倒的な信頼感。1,000円ポッキリ・送料無料で買いまわりの最優先候補。",
   "score": 90,
   "scoreBreakdown": {
