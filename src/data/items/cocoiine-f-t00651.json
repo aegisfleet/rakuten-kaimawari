@@ -18,6 +18,10 @@
   "commissionRate": 2.0,
   "summary": "フィルムが貼りにくい曲面画面や折りたたみスマホにも塗って使える9H液体ナノリキッド3本組。レビュー78件。",
   "unitPrice": "1本あたり約333円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "量販店のスマホ用液体ガラスコーティング剤相場（800〜1,500円/本）より割安"
+  },
   "verdict": "iPhone/Android/スマートウォッチまで機種を問わず使える保護アイテム。3本セットで家族シェアにも便利。",
   "score": 76,
   "scoreBreakdown": {

@@ -18,6 +18,10 @@
   "commissionRate": 2.0,
   "summary": "Type-C（PD20W）とType-A（QC3.0）の2ポートを備えたPSE認証ACアダプター。1年間保証付きでレビュー416件。",
   "unitPrice": "1個1,000円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "家電量販店のPD20W 2ポート充電器相場（1,500〜2,500円）より安め"
+  },
   "verdict": "旅行や予備用に1個あると安心な2ポートPD充電器。1,000円ポッキリ＆1年保証付きはデジタル枠で貴重。",
   "score": 82,
   "scoreBreakdown": {

@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "国産素材の粉末だしが個包装で30袋入り。そのまま飲んでも、うどん・お茶漬け・調味料としても使える万能パック。",
   "unitPrice": "1袋あたり約33円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパー・ECの国産個包装だしスープ相場（50〜80円/袋）より安め"
+  },
   "verdict": "1袋約33円の個包装で持ち運びや保存がラク。レビュー1,200件超で料理にも夜食にも活躍する1,000円枠。",
   "score": 82,
   "scoreBreakdown": {

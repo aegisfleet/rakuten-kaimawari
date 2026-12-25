@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "カカオ70%以上のクーベルチュール訳ありチョコ270g。レビュー3,835件の定番ハイカカオスイーツ。",
   "unitPrice": "100gあたり約481円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "市販の高カカオ70%チョコ相場（100g約450〜600円）の標準帯"
+  },
   "verdict": "カカオ価格高騰の中でレビュー3,800件超の実績は心強い。普段のおやつやお菓子作りにも使いやすい。",
   "score": 81,
   "scoreBreakdown": {

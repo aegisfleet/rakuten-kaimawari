@@ -18,6 +18,10 @@
   "commissionRate": 5.0,
   "summary": "綿100%・薄手で乾きやすい日本製（泉州）ガーゼフェイスタオル2枚セット。",
   "unitPrice": "1枚あたり560円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "国産ブランド（泉州・今治）フェイスタオル相場（500〜800円/枚）の標準帯"
+  },
   "verdict": "日本製ガーゼタオルが送料込み1枚560円＆レビュー1,700件超。実用性の高い日用品枠。",
   "score": 78,
   "scoreBreakdown": {

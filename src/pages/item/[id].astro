@@ -5,7 +5,7 @@ import ItemCard from '../../components/ItemCard.astro';
 import ShopCounter from '../../components/ShopCounter.astro';
 import Icon from '../../components/Icon.astro';
 import categories from '../../data/categories.json';
-import { getScoreBadgeClasses } from '../../lib/renderCard';
+import { getPriceBenchmarkMeta, getScoreBadgeClasses } from '../../lib/renderCard';
 
 export async function getStaticPaths() {
   const entries = await getCollection('items', ({ data }) => data.status === 'active');
@@ -21,6 +21,7 @@ const siteOrigin = Astro.site?.toString().replace(/\/$/, '') ?? 'https://aegisfl
 const categoryInfo = categories.find((c) => c.slug === item.category);
 const targetUrl = item.shortUrl ?? item.affiliateUrl;
 const scoreColor = getScoreBadgeClasses(item.score);
+const benchmarkMeta = item.priceBenchmark ? getPriceBenchmarkMeta(item.priceBenchmark.verdict) : null;
 
 const allActive = await getCollection('items', ({ data }) => data.status === 'active');
 const allItems = allActive.map((e) => e.data);
@@ -182,6 +183,23 @@ const breakdownRows = [
             </span>
           )}
         </div>
+
+        {item.priceBenchmark && benchmarkMeta && (
+          <div class="bg-surface-subtle border border-border rounded-xl p-3.5 space-y-1.5">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold text-ink-muted">相場との比較</span>
+              <span class={`text-[11px] font-bold px-2 py-0.5 rounded-md border ${benchmarkMeta.badgeClass}`}>
+                {benchmarkMeta.label}
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-ink leading-relaxed">
+              {item.priceBenchmark.reference}
+            </p>
+            <p class="text-[10px] text-ink-subtle">
+              ※一般的な市販品・EC相場との目安比較です
+            </p>
+          </div>
+        )}
 
         <div class="bg-pochi-soft border border-amber-200/80 dark:border-amber-500/30 rounded-xl p-3.5 space-y-1">
           <p class="text-[11px] font-bold text-amber-800 dark:text-amber-300 inline-flex items-center gap-1">

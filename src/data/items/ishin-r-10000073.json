@@ -18,6 +18,10 @@
   "commissionRate": 5.0,
   "summary": "端子を付け替えられる540度回転のマグネット充電ケーブル。QC3.0急速充電・データ転送対応でレビュー370件。",
   "unitPrice": "1セット1,000円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "ECの3in1マグネット充電ケーブル相場（800〜1,300円）の標準帯"
+  },
   "verdict": "Lightning/Type-C/MicroUSBを1本に集約できて端子保護にも便利。1,000円ポッキリで試しやすいデジタル枠。",
   "score": 80,
   "scoreBreakdown": {

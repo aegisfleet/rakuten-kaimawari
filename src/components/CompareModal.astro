@@ -87,7 +87,7 @@ import Icon from './Icon.astro';
     clearCompare,
     initStoresFromStorage,
   } from '../stores/userState';
-  import { escapeHtml, getScoreBadgeClasses } from '../lib/renderCard';
+  import { escapeHtml, getPriceBenchmarkMeta, getScoreBadgeClasses } from '../lib/renderCard';
   import { renderIconSvg } from '../lib/icons';
   import { syncActionButtons } from '../lib/buttonSync';
 
@@ -220,6 +220,14 @@ import Icon from './Icon.astro';
               </div>
               <div class="text-lg font-extrabold text-brand-text tabular-nums">¥${item.price.toLocaleString('ja-JP')}</div>
               <div class="text-[11px] font-semibold text-ink-muted">${escapeHtml(item.unitPrice)}</div>
+              ${
+                item.priceBenchmark
+                  ? (() => {
+                      const bm = getPriceBenchmarkMeta(item.priceBenchmark.verdict);
+                      return `<div class="pt-1 space-y-1"><span class="inline-block text-[10px] font-bold px-1.5 py-0.5 rounded border ${bm.badgeClass}">${bm.label}</span><p class="text-[10px] text-ink-subtle leading-snug">${escapeHtml(item.priceBenchmark.reference)}</p></div>`;
+                    })()
+                  : ''
+              }
             </div>
 
             <div class="rounded-lg bg-surface border border-border p-2.5 space-y-2">

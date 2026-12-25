@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "アイリスヘルスケアの使い捨てホットアイマスク。無香料・ラベンダーから選べ、PC作業後の目元ケアにぴったり。",
   "unitPrice": "1セット 1,000円〜",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "ドラッグストアのホットアイマスク相場（90〜120円/枚）とほぼ同等"
+  },
   "verdict": "デスクワーク派に嬉しい消耗型リラックスグッズ。1,000円ポッキリで送料無料なので気軽に試せる。",
   "score": 75,
   "scoreBreakdown": {

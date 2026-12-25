@@ -18,6 +18,10 @@
   "commissionRate": 10.0,
   "summary": "iPhone各機種対応の液晶保護ガラスフィルム。ブルーライトカット・アンチグレアから選べて1,000円ポッキリ・送料無料。",
   "unitPrice": "1枚 1,000円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "家電量販店のiPhoneガラスフィルム相場（1,000〜2,000円/枚）の標準〜やや安め"
+  },
   "verdict": "割れやすい消耗品のストックに最適。対応機種が幅広く1,000円ジャストで店舗数を増やしやすい。",
   "score": 81,
   "scoreBreakdown": {

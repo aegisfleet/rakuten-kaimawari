@@ -18,6 +18,10 @@
   "commissionRate": 10.0,
   "summary": "淡路島産玉ねぎを使ったオニオンスープ30包入り。お湯を注ぐだけの150cc飲みきりサイズで、メール便送料無料1,000円。",
   "unitPrice": "1包あたり約33円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパーの個包装即席スープ相場（45〜70円/包）より安め"
+  },
   "verdict": "1杯約33円の手軽さとレビュー1,000件超の実績。非常食やランチのお供としても優秀な厳選枠。",
   "score": 85,
   "scoreBreakdown": {

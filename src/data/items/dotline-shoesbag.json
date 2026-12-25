@@ -18,6 +18,10 @@
   "commissionRate": 3.0,
   "summary": "旅行の予備靴やジムの室内履き・上履き収納に便利な撥水加工シューズケース。送料無料1,000円ポッキリ。",
   "unitPrice": "1個1,000円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スポーツ店・ECの撥水シューズバッグ相場（800〜1,500円）の標準帯"
+  },
   "verdict": "出張・旅行・ジム通いに1つあると重宝する収納ポーチ。在庫限りなので必要なタイミングの隙間埋めに。",
   "score": 71,
   "scoreBreakdown": {

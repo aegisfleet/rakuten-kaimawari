@@ -18,6 +18,10 @@
   "commissionRate": 2.0,
   "summary": "充電しながらスマホを操作しやすい90度L字型USB-Cケーブル2本セット。1,180円・送料無料で予備ケーブルに重宝。",
   "unitPrice": "1本あたり590円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "ECのL字型急速USB-Cケーブル相場（500〜800円/本）の標準帯"
+  },
   "verdict": "断線しやすい充電ケーブルを1本590円でストック可能。1,180円と買いまわり効率も良好。",
   "score": 75,
   "scoreBreakdown": {

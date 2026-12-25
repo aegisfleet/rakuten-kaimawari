@@ -18,6 +18,10 @@
   "commissionRate": 5.0,
   "summary": "抹茶入り緑茶のティーバッグ100個入り大容量パック。レビュー6,300件超のロングセラー。",
   "unitPrice": "1包あたり約14円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパーの緑茶ティーバッグ相場（18〜30円/包）より割安"
+  },
   "verdict": "1杯約14円と圧倒的コスパ。マイボトル用や日常使いにも便利で、買いまわりでハズレなし。",
   "score": 86,
   "scoreBreakdown": {

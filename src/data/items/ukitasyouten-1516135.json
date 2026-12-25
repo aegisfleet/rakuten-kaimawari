@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "ジャイアントコーン150g・カシューナッツ100g・アーモンド100gの計350gセット。レビュー1,432件。",
   "unitPrice": "100gあたり約286円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパー・コンビニのミックスナッツ相場（100g約350〜450円）より安め"
+  },
   "verdict": "間食にもおつまみにも強い3種セット。レビュー1,400件超で安心の1,000円ポッキリ枠。",
   "score": 83,
   "scoreBreakdown": {

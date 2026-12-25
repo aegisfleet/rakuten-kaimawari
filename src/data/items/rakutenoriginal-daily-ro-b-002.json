@@ -18,6 +18,10 @@
   "commissionRate": 4.0,
   "summary": "楽天公式の炭酸水500ml×24本ケース。1本約60円・玄関まで送料無料で日常の水分補給や割り材に重宝。",
   "unitPrice": "1本あたり約60円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパー・コンビニの500ml炭酸水（80〜110円/本）より約3〜4割安"
+  },
   "verdict": "スーパー並みの1本約60円で重いケースを玄関まで運んでもらえる実用性抜群の買いまわり枠。",
   "score": 82,
   "scoreBreakdown": {
