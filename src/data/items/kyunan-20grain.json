@@ -1,0 +1,28 @@
+{
+  "id": "kyunan-20grain",
+  "title": "タマチャンショップ 国産 雑穀米「三十雑穀」",
+  "price": 1000,
+  "freeShipping": true,
+  "category": "food",
+  "tags": ["1000円ポッキリ", "雑穀米", "国産"],
+  "shopId": "kyunan",
+  "shopName": "タマチャンショップ",
+  "shopUrl": "https://www.rakuten.co.jp/kyunan",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b783674.b529abde.5b783675.6070bbea/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkyunan%2F20grain%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hPTlmc",
+  "imageUrl": "https://hbb.afl.rakuten.co.jp/hgb/5b783674.b529abde.5b783675.6070bbea/?me_id=1208420&item_id=10000248&pc=https%3A%2F%2Fthumbnail.image.rakuten.co.jp%2F%400_mall%2Fkyunan%2Fcabinet%2Fzakkokuspecial%2Fsannjyukokumai%2Fimgrc0098196195.jpg%3F_ex%3D240x240&s=240x240&t=picttext",
+  "commissionRate": 5.0,
+  "summary": "レビュー83,000件突破の超定番・国産雑穀米「三十雑穀」。毎日の白米に混ぜて炊くだけで手軽に栄養アップ。",
+  "unitPrice": "1袋 1,000円",
+  "verdict": "レビュー8.3万件超の圧倒的な信頼感。1,000円ポッキリ・送料無料で買いまわりの最優先候補。",
+  "score": 90,
+  "scoreBreakdown": {
+    "costPerformance": 26,
+    "efficiency": 25,
+    "review": 20,
+    "practicality": 14,
+    "bonus": 5
+  },
+  "priceCheckedAt": "2026-12-25",
+  "status": "active"
+}
