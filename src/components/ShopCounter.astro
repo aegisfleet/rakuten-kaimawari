@@ -585,8 +585,10 @@ import Icon from './Icon.astro';
     window.history.replaceState(null, '', cleanUrl);
 
     if (restoredCount > 0) {
+      setDrawerOpen(true);
       showToast(`共有された候補リスト（${restoredCount}件）を読み込みました`, 3200);
     } else if (extraShopsParam || extraAmountParam) {
+      setDrawerOpen(true);
       showToast('共有されたポイント試算条件を読み込みました', 2800);
     }
   }
