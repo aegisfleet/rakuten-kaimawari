@@ -317,7 +317,6 @@ export function initCatalogPage(): void {
           '1000': '1,000円ポッキリ',
           '1001-1500': '1,001〜1,500円',
           '1501-2000': '1,501〜2,000円',
-          '2001+': '2,001円〜',
         };
         chips.push({ key: 'price', label: map[filter.price] });
       }

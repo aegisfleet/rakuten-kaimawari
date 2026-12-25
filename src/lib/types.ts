@@ -54,7 +54,7 @@ export interface PickedItem {
   imageUrl?: string;
 }
 
-export type PriceRange = 'all' | '1000' | '1001-1500' | '1501-2000' | '2001+';
+export type PriceRange = 'all' | '1000' | '1001-1500' | '1501-2000';
 export type SortKey = 'score-desc' | 'price-asc' | 'cost-desc' | 'efficiency-desc' | 'checked-desc';
 export type ViewMode = 'grid' | 'list';
 
