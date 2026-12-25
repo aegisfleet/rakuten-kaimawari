@@ -32,7 +32,8 @@
 - **送料**: `freeShipping: true`（送料無料・メール便／ネコポス含む）
   - 楽天アフィリエイトの商品リンク作成画面で「送料別」と表示される場合は、タイトルに「送料無料」と書かれていても除外する。
 - **ショップ重複禁止**: `shopId` は `src/data/items/*.json` 全体で **一意** にする。
-- **商品画像**: 楽天アフィリエイトの商品リンク作成画面で取得できる公式画像URL（`https://hbb.afl.rakuten.co.jp/hgb/...`）を使用する。
+- **商品画像**: 楽天公式サムネイルの直接URL（`https://thumbnail.image.rakuten.co.jp/...`）を使用する。
+  - 楽天アフィリエイトの商品リンク作成画面から `https://hbb.afl.rakuten.co.jp/hgb/...` を取得した場合は、クエリパラメータ `pc=` の値（URLデコード済み）を抽出して保存する（`hbb.afl.rakuten.co.jp` は Private DNS や広告ブロッカーで画像がブロックされやすいため、`<img>` には使用しない）。
   - `default_image.gif` や画像利用不可の商品は除外する。
 - **確認不能データの捏造禁止**: 認証必須画面やアクセス制限等で価格・画像・アフィリエイトURLが確認できない場合は、推測で埋めずスキップし、完了報告に理由を記載する。
 
@@ -58,7 +59,7 @@
 | `shopUrl` | url | △ | `https://www.rakuten.co.jp/<shopId>/` |
 | `affiliateUrl` | url | ○ | 楽天アフィリエイトの `hb.afl.rakuten.co.jp` リンク |
 | `shortUrl` | url | △ | 短縮URL（`https://a.r10.to/...`） |
-| `imageUrl` | url | △ | 公式商品画像（`https://hbb.afl.rakuten.co.jp/hgb/...`） |
+| `imageUrl` | url | △ | 公式商品画像の直接URL（`https://thumbnail.image.rakuten.co.jp/...`） |
 | `commissionRate` | number | △ | アフィリエイト料率（%・0〜50） |
 | `summary` | string | ○ | 内容量・特徴・レビュー件数の簡潔な要約 |
 | `unitPrice` | string | ○ | 実質単価の目安（例: `1包あたり約9.0円`） |
@@ -82,7 +83,7 @@
   "shopUrl": "https://www.rakuten.co.jp/maruiwa",
   "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/...",
   "shortUrl": "https://a.r10.to/TCAxjC",
-  "imageUrl": "https://hbb.afl.rakuten.co.jp/hgb/...",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/maruiwa/cabinet/...jpg?_ex=240x240",
   "commissionRate": 20.0,
   "summary": "お弁当や毎日の食卓に便利な5種類の個包装ふりかけ詰め合わせ。レビュー1,400件超・メール便送料無料1,000円。",
   "unitPrice": "1種あたり200円",
@@ -155,6 +156,7 @@ for fp in sorted(Path("src/data/items").glob("*.json")):
     assert d["score"] == sum(bd[k] for k in limits), f"{fp.name}: score mismatch"
     if d.get("imageUrl"):
         assert "default_image.gif" not in d["imageUrl"], f"{fp.name}: default_image.gif used"
+        assert "hbb.afl.rakuten.co.jp" not in d["imageUrl"], f"{fp.name}: use direct thumbnail.image.rakuten.co.jp URL"
     cats[d["category"]] = cats.get(d["category"], 0) + 1
     if d["status"] == "active":
         active += 1

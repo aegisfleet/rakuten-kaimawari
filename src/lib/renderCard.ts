@@ -40,8 +40,8 @@ export function renderItemCardHtml(item: CatalogItem, opts: RenderCardOptions): 
   const extraTagCount = item.tags.length - visibleTags.length;
 
   const mediaHtml = item.imageUrl
-    ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-contain p-2.5 transition-transform duration-300 group-hover/media:scale-[1.03]" />`
-    : `<div class="text-center px-4 text-stone-400"><div class="text-3xl mb-1">${escapeHtml(cat?.icon ?? '📦')}</div><p class="text-xs">画像なし</p></div>`;
+    ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');" class="w-full h-full object-contain p-2.5 text-stone-500 transition-transform duration-300 group-hover/media:scale-[1.03]" /><div class="hidden text-center px-4 text-stone-500"><div class="text-3xl mb-1">${escapeHtml(cat?.icon ?? '📦')}</div><p class="text-xs">画像を表示できません</p></div>`
+    : `<div class="text-center px-4 text-stone-500"><div class="text-3xl mb-1">${escapeHtml(cat?.icon ?? '📦')}</div><p class="text-xs">画像なし</p></div>`;
 
   const favBtnCls = isFav
     ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
@@ -77,7 +77,7 @@ export function renderItemCardHtml(item: CatalogItem, opts: RenderCardOptions): 
   data-checked="${escapeHtml(item.priceCheckedAt)}"
 >
   <div class="item-card-media relative bg-white aspect-[4/3] sm:aspect-[16/10] border-b border-border flex items-center justify-center overflow-hidden">
-    <a href="${escapeHtml(detailUrl)}" class="group/media block w-full h-full" aria-label="${escapeHtml(item.title)}の詳細を見る">
+    <a href="${escapeHtml(detailUrl)}" class="group/media flex items-center justify-center w-full h-full" aria-label="${escapeHtml(item.title)}の詳細を見る">
       ${mediaHtml}
     </a>
     <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 pointer-events-none">

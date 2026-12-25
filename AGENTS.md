@@ -11,7 +11,7 @@ AIエージェントが `aegisfleet/rakuten-kaimawari` で商品データの調�
 
 1. **データ配置**: 1商品 = 1ファイル `src/data/items/<shopId>-<itemCode>.json`
 2. **スキーマ**: `src/content.config.ts` の Zod 定義と `src/data/categories.json` のカテゴリ定義に厳密に従う
-3. **対象条件**: 税込1,000円〜2,000円・`freeShipping: true`・既存と重複しないユニークな `shopId`・楽天アフィリエイト公式画像（`default_image.gif` 除外）
+3. **対象条件**: 税込1,000円〜2,000円・`freeShipping: true`・既存と重複しないユニークな `shopId`・楽天公式サムネイル直接URL `https://thumbnail.image.rakuten.co.jp/...`（`hbb.afl.rakuten.co.jp` の `pc=` から抽出、`default_image.gif` 除外）
 4. **採点一致**: `score === costPerformance + efficiency + review + practicality + bonus`（100点満点）
 5. **PR運用**: `main` へ直接pushせず、作業ブランチを作成して対象ファイルのみをコミット・pushし、PRを作成して squash マージする（`gh pr create --base main` → `gh pr merge --squash --delete-branch`）
 6. **検証**: コミット前に重複 `shopId`・価格帯・必須項目・スコア合計一致・JSON構文を検証する（可能なら `npm run check` / `npm run build` も実行）
