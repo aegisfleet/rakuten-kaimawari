@@ -32,8 +32,6 @@ export function matchesPriceRange(price: number, range: PriceRange): boolean {
       return price >= 1001 && price <= 1500;
     case '1501-2000':
       return price >= 1501 && price <= 2000;
-    case '2001+':
-      return price >= 2001;
     default:
       return true;
   }
@@ -135,7 +133,7 @@ export function countActiveFacets(
   return count;
 }
 
-const VALID_PRICES = new Set<PriceRange>(['all', '1000', '1001-1500', '1501-2000', '2001+']);
+const VALID_PRICES = new Set<PriceRange>(['all', '1000', '1001-1500', '1501-2000']);
 const VALID_SORTS = new Set<SortKey>([
   'score-desc',
   'price-asc',
