@@ -7,16 +7,28 @@ import categories from '../data/categories.json';
 
 const allEntries = await getCollection('items', ({ data }) => data.status === 'active');
 const items = allEntries.map((e) => e.data).sort((a, b) => b.score - a.score);
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout>
-  <section class="mb-6 bg-white rounded-2xl border border-slate-200 p-5">
-    <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-2">
-      楽天ショップ買いまわり 1,000〜2,000円 お買い得カタログ
-    </h1>
-    <p class="text-sm text-slate-600 leading-relaxed">
-      「送料込み1,000円ポッキリ」の割高トラップを避けるため、実質単価・買いまわり効率・レビュー実績・実用性・還元上乗せの5軸（100点満点）で商品を採点しています。気になる商品をチェックすると下のバーで店舗数と合計金額を計算できます。
-    </p>
+  <section class="mb-6 bg-gradient-to-br from-amber-50 via-white to-orange-50 rounded-2xl border border-orange-200/80 p-5 md:p-6">
+    <div class="flex flex-col sm:flex-row items-center gap-5">
+      <img
+        src={`${base}/pochi-shopping.webp`}
+        alt="お買い物をする柴犬ポち"
+        width="128"
+        height="128"
+        class="w-24 h-24 sm:w-28 sm:h-28 rounded-full object-cover border-2 border-orange-300 shadow-sm bg-white shrink-0"
+      />
+      <div class="text-center sm:text-left">
+        <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-2">
+          ポちの楽天買いまわりお買い得カタログ
+        </h1>
+        <p class="text-sm text-slate-600 leading-relaxed">
+          「送料込み1,000円ポッキリ」の割高トラップを避けるため、実質単価・買いまわり効率・レビュー実績・実用性・還元上乗せの5軸（100点満点）で商品を採点しています。気になる商品をチェックすると下のバーで店舗数と合計金額を計算できます。
+        </p>
+      </div>
+    </div>
   </section>
 
   <section class="mb-6 flex flex-col gap-3">

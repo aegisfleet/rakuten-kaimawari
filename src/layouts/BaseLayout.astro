@@ -8,7 +8,7 @@ interface Props {
 }
 
 const {
-  title = '楽天ショップ買いまわり お買い得カタログ',
+  title = 'ポちの楽天買いまわりお買い得カタログ',
   description = '楽天市場のショップ買いまわり向け（1,000円〜2,000円）商品を実質単価・効率・レビューの独自スコアで厳選比較するカタログサイト。',
 } = Astro.props;
 
@@ -22,7 +22,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="icon" type="image/webp" href={`${base}/pochi-shopping.webp`} />
   </head>
   <body class="min-h-screen flex flex-col pb-24">
     <div class="bg-slate-900 text-slate-200 text-xs py-1.5 px-4 text-center">
@@ -30,14 +30,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     </div>
 
     <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-4">
-        <a href={`${base}/`} class="flex items-center gap-2.5 group">
-          <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-[#bf0000] text-white font-bold text-sm">
-            買
-          </span>
+      <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
+        <a href={`${base}/`} class="flex items-center gap-3 group">
+          <img
+            src={`${base}/pochi-shopping.webp`}
+            alt="ポちのお買い物マスコット"
+            width="42"
+            height="42"
+            class="w-10 h-10 rounded-full object-cover border border-orange-200 shadow-xs shrink-0"
+          />
           <div>
-            <p class="font-bold text-slate-900 leading-tight group-hover:text-[#bf0000] transition-colors">
-              楽天買いまわり お買い得カタログ
+            <p class="font-bold text-slate-900 text-sm sm:text-base leading-tight group-hover:text-[#bf0000] transition-colors">
+              ポちの楽天買いまわりお買い得カタログ
             </p>
             <p class="text-[11px] text-slate-500">1,000〜2,000円帯を実質単価＆独自スコアで厳選</p>
           </div>
@@ -68,7 +72,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <footer class="bg-white border-t border-slate-200 mt-12">
       <div class="max-w-5xl mx-auto px-4 py-6 text-xs text-slate-500 space-y-2">
         <p>
-          当サイトは楽天アフィリエイトプログラムに参加しています。商品価格・送料・ポイント倍率は変動する可能性があるため、ご購入前に必ず楽天市場の商品ページで最新情報をご確認ください。
+          当サイト「ポちの楽天買いまわりお買い得カタログ」は楽天アフィリエイトプログラムに参加しています。商品価格・送料・ポイント倍率は変動する可能性があるため、ご購入前に必ず楽天市場の商品ページで最新情報をご確認ください。
         </p>
         <p>
           ショップ買いまわりは1ショップあたり税込1,000円以上の購入が対象です（同一ショップでの複数購入は1店舗カウント）。
