@@ -152,7 +152,15 @@ import Icon from './Icon.astro';
               <Icon name="sparkles" class="w-3.5 h-3.5 text-pochi" />
               <span>あと1店舗埋めるおすすめ（未選択ショップ）</span>
             </h3>
-            <span class="text-[10px] text-ink-subtle">1,000円帯・高スコア順</span>
+            <button
+              type="button"
+              id="drawer-rec-shuffle-btn"
+              class="inline-flex items-center gap-1 text-[11px] font-bold px-2.5 py-1 rounded-lg bg-surface border border-border text-ink-muted hover:text-ink hover:border-border-strong transition-colors cursor-pointer shrink-0 active:scale-[0.97]"
+              title="別のおすすめ候補を表示"
+            >
+              <Icon name="refresh" class="w-3 h-3" />
+              <span>別の候補</span>
+            </button>
           </div>
           <div id="drawer-rec-list" class="space-y-2"></div>
         </section>
@@ -246,6 +254,7 @@ import Icon from './Icon.astro';
 <script>
   import type { CatalogItem } from '../lib/types';
   import {
+    favoritesStore,
     picksStore,
     extraPlanStore,
     removePick,
@@ -262,6 +271,7 @@ import Icon from './Icon.astro';
   let isOpen = false;
   let cachedCatalog: CatalogItem[] | null = null;
   let loadingCatalog: Promise<CatalogItem[]> | null = null;
+  let lastRecIds = new Set<string>();
 
   function fetchCatalog(base: string): Promise<CatalogItem[]> {
     if (cachedCatalog) return Promise.resolve(cachedCatalog);
@@ -312,7 +322,90 @@ import Icon from './Icon.astro';
     }
   }
 
-  function renderRecommendations() {
+  function sortByValue(list: CatalogItem[]): CatalogItem[] {
+    return [...list].sort((a, b) => {
+      const aTier = a.price === 1000 ? 0 : a.price <= 1200 ? 1 : 2;
+      const bTier = b.price === 1000 ? 0 : b.price <= 1200 ? 1 : 2;
+      if (aTier !== bTier) return aTier - bTier;
+      return b.score - a.score || a.price - b.price;
+    });
+  }
+
+  function shuffleArray<T>(list: T[]): T[] {
+    const arr = [...list];
+    for (let i = arr.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+  }
+
+  function pickRecommendations(
+    catalog: CatalogItem[],
+    pickedShopIds: Set<string>,
+    favs: Record<string, true>,
+    shuffle: boolean
+  ): { item: CatalogItem; isFavPick: boolean }[] {
+    const unpicked = catalog.filter((item) => !pickedShopIds.has(item.shopId));
+    if (unpicked.length === 0) return [];
+
+    const selected: { item: CatalogItem; isFavPick: boolean }[] = [];
+    const usedShopIds = new Set<string>();
+    const usedCategories = new Set<string>();
+
+    // Slot 1: prioritize an unpicked favorite if available
+    const favCandidates = unpicked.filter((item) => Boolean(favs[item.id]));
+    if (favCandidates.length > 0) {
+      let orderedFavs: CatalogItem[];
+      if (shuffle) {
+        const fresh = favCandidates.filter((it) => !lastRecIds.has(it.id));
+        const seen = favCandidates.filter((it) => lastRecIds.has(it.id));
+        orderedFavs = [...shuffleArray(fresh), ...shuffleArray(seen)];
+      } else {
+        orderedFavs = sortByValue(favCandidates);
+      }
+      const chosen = orderedFavs[0];
+      selected.push({ item: chosen, isFavPick: true });
+      usedShopIds.add(chosen.shopId);
+      usedCategories.add(chosen.category);
+    }
+
+    // Remaining slots: high-value tier first (price <= 1200 && score >= 75), then rest
+    const restPool = unpicked.filter((item) => !usedShopIds.has(item.shopId));
+    const highValue = restPool.filter((item) => item.price <= 1200 && item.score >= 75);
+    const others = restPool.filter((item) => !(item.price <= 1200 && item.score >= 75));
+
+    const orderTier = (tier: CatalogItem[]): CatalogItem[] => {
+      if (!shuffle) return sortByValue(tier);
+      const fresh = tier.filter((it) => !lastRecIds.has(it.id));
+      const seen = tier.filter((it) => lastRecIds.has(it.id));
+      return [...shuffleArray(fresh), ...shuffleArray(seen)];
+    };
+
+    const ordered = [...orderTier(highValue), ...orderTier(others)];
+
+    // Pass 1: diversify across categories
+    for (const item of ordered) {
+      if (selected.length >= 3) break;
+      if (usedShopIds.has(item.shopId) || usedCategories.has(item.category)) continue;
+      selected.push({ item, isFavPick: Boolean(favs[item.id]) });
+      usedShopIds.add(item.shopId);
+      usedCategories.add(item.category);
+    }
+
+    // Pass 2: fill remaining slots regardless of category
+    for (const item of ordered) {
+      if (selected.length >= 3) break;
+      if (usedShopIds.has(item.shopId)) continue;
+      selected.push({ item, isFavPick: Boolean(favs[item.id]) });
+      usedShopIds.add(item.shopId);
+    }
+
+    lastRecIds = new Set(selected.map((s) => s.item.id));
+    return selected;
+  }
+
+  function renderRecommendations(shuffle = false) {
     const recSection = document.getElementById('drawer-rec-section');
     const recList = document.getElementById('drawer-rec-list');
     if (!recSection || !recList || !cachedCatalog) return;
@@ -325,15 +418,8 @@ import Icon from './Icon.astro';
     }
 
     const pickedShopIds = new Set(stats.picks.map((p) => p.shopId));
-    const candidates = cachedCatalog
-      .filter((item) => !pickedShopIds.has(item.shopId))
-      .sort((a, b) => {
-        const aTier = a.price === 1000 ? 0 : a.price <= 1200 ? 1 : 2;
-        const bTier = b.price === 1000 ? 0 : b.price <= 1200 ? 1 : 2;
-        if (aTier !== bTier) return aTier - bTier;
-        return b.score - a.score || a.price - b.price;
-      })
-      .slice(0, 3);
+    const favs = favoritesStore.get();
+    const candidates = pickRecommendations(cachedCatalog, pickedShopIds, favs, shuffle);
 
     if (candidates.length === 0) {
       recSection.classList.add('hidden');
@@ -343,12 +429,16 @@ import Icon from './Icon.astro';
     const base = document.body.dataset.base ?? '';
     recSection.classList.remove('hidden');
     recList.innerHTML = candidates
-      .map((item) => {
+      .map(({ item, isFavPick }) => {
         const targetUrl = item.shortUrl ?? item.affiliateUrl;
         const detailUrl = `${base}/item/${item.id}/`;
         const thumb = item.imageUrl
           ? `<img src="${escapeHtml(item.imageUrl)}" alt="" class="w-11 h-11 rounded-lg object-contain bg-white border border-border p-0.5 shrink-0" />`
           : `<div class="w-11 h-11 rounded-lg bg-surface-subtle border border-border flex items-center justify-center shrink-0 text-ink-subtle">${renderIconSvg('shopping-bag', 'w-4 h-4')}</div>`;
+
+        const favBadge = isFavPick
+          ? `<span class="inline-flex items-center gap-0.5 px-1.5 py-0.2 rounded text-[10px] font-bold bg-rose-100 text-rose-700 dark:bg-rose-500/20 dark:text-rose-300">${renderIconSvg('heart', 'w-2.5 h-2.5', true)}お気に入り</span>`
+          : '';
 
         return `<div class="flex items-center gap-2.5 p-2 rounded-xl bg-surface-subtle/50 border border-border/80">
           <a href="${escapeHtml(detailUrl)}" class="shrink-0">${thumb}</a>
@@ -356,6 +446,7 @@ import Icon from './Icon.astro';
             <a href="${escapeHtml(detailUrl)}" class="text-xs font-bold text-ink line-clamp-1 hover:text-brand-text">${escapeHtml(item.title)}</a>
             <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
               <span class="px-1.5 py-0.2 rounded text-[10px] font-extrabold tabular-nums ${getScoreBadgeClasses(item.score)}">${item.score}点</span>
+              ${favBadge}
               <span class="text-[11px] font-extrabold text-brand-text tabular-nums">¥${item.price.toLocaleString('ja-JP')}</span>
               <span class="text-[10px] text-ink-subtle truncate max-w-[9rem]">${escapeHtml(item.shopName)}</span>
             </div>
@@ -653,6 +744,12 @@ import Icon from './Icon.astro';
     document.getElementById('drawer-share-btn')?.addEventListener('click', () => {
       void copyShareUrl();
     });
+    document.getElementById('drawer-rec-shuffle-btn')?.addEventListener('click', () => {
+      const base = document.body.dataset.base ?? '';
+      void fetchCatalog(base)
+        .then(() => renderRecommendations(true))
+        .catch(() => {});
+    });
     document.getElementById('drawer-items-list')?.addEventListener('click', (e) => {
       const target = e.target as HTMLElement | null;
       const removeBtn = target?.closest<HTMLButtonElement>('[data-remove-pick]');
@@ -684,6 +781,11 @@ import Icon from './Icon.astro';
 
     picksStore.subscribe(() => renderCounter());
     extraPlanStore.subscribe(() => renderCounter());
+    favoritesStore.subscribe(() => {
+      if (cachedCatalog && isOpen) {
+        renderRecommendations(false);
+      }
+    });
     renderCounter();
     void maybeRestoreFromUrl();
   }
