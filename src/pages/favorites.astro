@@ -43,7 +43,7 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     お気に入りを読み込み中...
   </div>
 
-  <section id="items-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" data-view="grid"></section>
+  <section id="favorites-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" data-view="grid"></section>
 
   <div
     id="fav-empty"
@@ -89,8 +89,14 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     return cachedItems;
   }
 
+  function clearFavSubscriptions() {
+    storeUnsub.forEach((fn) => fn());
+    storeUnsub = [];
+  }
+
   function renderFavPage() {
-    const grid = document.getElementById('items-grid');
+    if (!window.location.pathname.includes('/favorites')) return;
+    const grid = document.getElementById('favorites-grid');
     const empty = document.getElementById('fav-empty');
     const loading = document.getElementById('fav-loading');
     const countEl = document.getElementById('fav-page-count');
@@ -131,7 +137,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
   }
 
   async function setupFavPage() {
-    const grid = document.getElementById('items-grid');
+    clearFavSubscriptions();
+    if (!window.location.pathname.includes('/favorites')) return;
+    const grid = document.getElementById('favorites-grid');
     if (!grid) return;
 
     initStoresFromStorage();
@@ -146,13 +154,16 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       });
     }
 
-    grid.addEventListener('click', (e) => {
-      const target = e.target as HTMLElement | null;
-      const tagChip = target?.closest<HTMLButtonElement>('[data-tag-chip]');
-      if (tagChip?.dataset.tagChip) {
-        window.location.href = `${base}/?tag=${encodeURIComponent(tagChip.dataset.tagChip)}`;
-      }
-    });
+    if (!grid.dataset.tagBound) {
+      grid.dataset.tagBound = '1';
+      grid.addEventListener('click', (e) => {
+        const target = e.target as HTMLElement | null;
+        const tagChip = target?.closest<HTMLButtonElement>('[data-tag-chip]');
+        if (tagChip?.dataset.tagChip) {
+          window.location.href = `${base}/?tag=${encodeURIComponent(tagChip.dataset.tagChip)}`;
+        }
+      });
+    }
 
     try {
       await loadItems(base);
@@ -162,17 +173,18 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
       if (loading) loading.textContent = '商品の読み込みに失敗しました。再読み込みしてください。';
     }
 
-    storeUnsub.forEach((fn) => fn());
-    storeUnsub = [
-      favoritesStore.subscribe(() => renderFavPage()),
-      picksStore.subscribe(() => renderFavPage()),
-    ];
+    storeUnsub = [favoritesStore.subscribe(() => renderFavPage())];
   }
 
-  document.addEventListener('astro:page-load', () => {
-    if (window.location.pathname.includes('/favorites')) {
-      setupFavPage();
-    }
-  });
-  setupFavPage();
+  if (!(window as unknown as { __rkFavListenerBound?: boolean }).__rkFavListenerBound) {
+    (window as unknown as { __rkFavListenerBound?: boolean }).__rkFavListenerBound = true;
+    document.addEventListener('astro:page-load', () => {
+      if (window.location.pathname.includes('/favorites')) {
+        void setupFavPage();
+      } else {
+        clearFavSubscriptions();
+      }
+    });
+  }
+  void setupFavPage();
 </script>

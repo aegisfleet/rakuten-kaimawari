@@ -104,9 +104,12 @@ export function renderItemCardHtml(item: CatalogItem, opts: RenderCardOptions): 
 
   <div class="item-card-body p-4 flex-1 flex flex-col gap-2.5 min-w-0">
     <div class="flex items-center justify-between gap-2 text-[11px] text-ink-subtle">
-      <span class="inline-flex items-center gap-1 font-medium text-ink-muted truncate">
+      <a
+        href="${escapeHtml(`${base}/category/${item.category}/`)}"
+        class="inline-flex items-center gap-1 font-medium text-ink-muted hover:text-brand-text hover:underline underline-offset-2 transition-colors truncate"
+      >
         ${escapeHtml(cat?.icon ?? '📦')} ${escapeHtml(cat?.name ?? item.category)}
-      </span>
+      </a>
       <span class="shrink-0 tabular-nums">${escapeHtml(item.priceCheckedAt)}</span>
     </div>
 

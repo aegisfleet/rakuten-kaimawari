@@ -50,6 +50,9 @@ function saveViewMode(mode: ViewMode): void {
 }
 
 export function initCatalogPage(): void {
+  storeUnsubs.forEach((fn) => fn());
+  storeUnsubs = [];
+
   const controls = document.getElementById('catalog-controls');
   const grid = document.getElementById('items-grid');
   if (!controls || !grid) return;
