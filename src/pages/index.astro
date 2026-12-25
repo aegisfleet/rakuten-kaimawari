@@ -3,6 +3,8 @@ import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ItemCard from '../components/ItemCard.astro';
 import CatalogControls from '../components/CatalogControls.astro';
+import DailySpotlight from '../components/DailySpotlight.astro';
+import { dailyHash, getTodayJstDateKey, isNewItem } from '../lib/search';
 import ShopCounter from '../components/ShopCounter.astro';
 import Icon from '../components/Icon.astro';
 import categories from '../data/categories.json';
@@ -10,15 +12,23 @@ import type { CategoryInfo } from '../lib/types';
 
 const PAGE_SIZE = 12;
 
+const todayKey = getTodayJstDateKey();
 const allEntries = await getCollection('items', ({ data }) => data.status === 'active');
 const allItems = allEntries
   .map((e) => e.data)
-  .sort((a, b) => b.score - a.score || a.price - b.price);
+  .sort((a, b) => {
+    const dateA = a.addedAt ?? a.priceCheckedAt;
+    const dateB = b.addedAt ?? b.priceCheckedAt;
+    const cmp = dateB.localeCompare(dateA);
+    if (cmp !== 0) return cmp;
+    return dailyHash(a.id, todayKey) - dailyHash(b.id, todayKey);
+  });
 
 const initialItems = allItems.slice(0, PAGE_SIZE);
 const remainingCount = Math.max(0, allItems.length - initialItems.length);
 const pokkiriCount = allItems.filter((item) => item.price === 1000).length;
 const topScoreCount = allItems.filter((item) => item.score >= 85).length;
+const newCount = allItems.filter((item) => isNewItem(item.addedAt, item.priceCheckedAt, todayKey)).length;
 
 const categoryCounts: Record<string, number> = {};
 const tagCounts = new Map<string, number>();
@@ -64,9 +74,16 @@ const jsonLd = {
           class="w-16 h-16 sm:w-24 sm:h-24 object-contain drop-shadow-sm shrink-0"
         />
         <div class="text-center sm:text-left min-w-0 flex-1">
-          <h1 class="text-lg sm:text-2xl font-extrabold text-ink tracking-tight mb-1.5 leading-snug">
-            ポちの楽天買いまわり<br class="sm:hidden" />お買い得カタログ
-          </h1>
+          <div class="flex items-center justify-center sm:justify-start gap-2 flex-wrap mb-1.5">
+            <h1 class="text-lg sm:text-2xl font-extrabold text-ink tracking-tight leading-snug">
+              ポちの楽天買いまわり<br class="sm:hidden" />お買い得カタログ
+            </h1>
+            {newCount > 0 && (
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-extrabold bg-rose-500 text-white shadow-xs">
+                NEW {newCount}件
+              </span>
+            )}
+          </div>
           <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">
             「送料込み1,000円」の割高トラップを避けるため、実質単価・効率・レビュー・実用性・還元の5軸（100点満点）で採点。お気に入り保存や下の店舗カウンターで10店舗完走をサポートします。
           </p>
@@ -120,6 +137,8 @@ const jsonLd = {
     </div>
   </section>
 
+  <DailySpotlight items={allItems} todayKey={todayKey} />
+
   <CatalogControls
     categories={categories as CategoryInfo[]}
     categoryCounts={categoryCounts}
@@ -130,6 +149,7 @@ const jsonLd = {
   <section
     id="items-grid"
     data-view="grid"
+    data-build-date={todayKey}
     class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
   >
     {initialItems.map((item) => <ItemCard item={item} />)}

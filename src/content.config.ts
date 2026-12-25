@@ -45,6 +45,7 @@ const items = defineCollection({
     verdict: z.string().min(1),
     score: z.number().int().min(0).max(100),
     scoreBreakdown: scoreBreakdownSchema,
+    addedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     priceCheckedAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
     status: z.enum(['active', 'archived']).default('active'),
   }),

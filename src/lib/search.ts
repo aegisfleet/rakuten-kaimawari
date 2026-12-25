@@ -8,8 +8,46 @@ export const DEFAULT_FILTER: FilterState = {
   freeShipping: false,
   tag: '',
   favOnly: false,
-  sort: 'score-desc',
+  sort: 'newest',
 };
+
+export function getTodayJstDateKey(now: Date = new Date()): string {
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Tokyo',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(now);
+  } catch {
+    return now.toISOString().slice(0, 10);
+  }
+}
+
+export function dailyHash(key: string, dateKey: string): number {
+  const input = `${dateKey}:${key}`;
+  let h = 2166136261;
+  for (let i = 0; i < input.length; i += 1) {
+    h ^= input.charCodeAt(i);
+    h = Math.imul(h, 16777619);
+  }
+  return h >>> 0;
+}
+
+export function isNewItem(
+  addedAt?: string,
+  priceCheckedAt?: string,
+  todayKey: string = getTodayJstDateKey(),
+  windowDays = 7
+): boolean {
+  const ref = addedAt || priceCheckedAt;
+  if (!ref || !/^\d{4}-\d{2}-\d{2}$/.test(ref)) return false;
+  const refMs = Date.parse(`${ref}T00:00:00+09:00`);
+  const todayMs = Date.parse(`${todayKey}T00:00:00+09:00`);
+  if (!Number.isFinite(refMs) || !Number.isFinite(todayMs)) return false;
+  const diffDays = Math.floor((todayMs - refMs) / 86400000);
+  return diffDays >= 0 && diffDays <= windowDays;
+}
 
 /**
  * Normalize Japanese text for resilient search matching:
@@ -92,6 +130,7 @@ export function filterAndSortItems(
     return true;
   });
 
+  const todayKey = getTodayJstDateKey();
   const sorted = [...filtered];
   sorted.sort((a, b) => {
     switch (filter.sort) {
@@ -110,8 +149,15 @@ export function filterAndSortItems(
       case 'checked-desc':
         return b.priceCheckedAt.localeCompare(a.priceCheckedAt) || b.score - a.score;
       case 'score-desc':
-      default:
         return b.score - a.score || a.price - b.price;
+      case 'newest':
+      default: {
+        const dateA = a.addedAt ?? a.priceCheckedAt;
+        const dateB = b.addedAt ?? b.priceCheckedAt;
+        const cmp = dateB.localeCompare(dateA);
+        if (cmp !== 0) return cmp;
+        return dailyHash(a.id, todayKey) - dailyHash(b.id, todayKey);
+      }
     }
   });
 
@@ -135,6 +181,7 @@ export function countActiveFacets(
 
 const VALID_PRICES = new Set<PriceRange>(['all', '1000', '1001-1500', '1501-2000']);
 const VALID_SORTS = new Set<SortKey>([
+  'newest',
   'score-desc',
   'price-asc',
   'cost-desc',
@@ -156,7 +203,7 @@ export function parseFilterFromUrl(search: string, scopedCategory?: string): Fil
     freeShipping: params.get('ship') === '1',
     tag: params.get('tag') ?? '',
     favOnly: params.get('fav') === '1',
-    sort: sortRaw && VALID_SORTS.has(sortRaw) ? sortRaw : 'score-desc',
+    sort: sortRaw && VALID_SORTS.has(sortRaw) ? sortRaw : 'newest',
   };
 }
 
@@ -172,7 +219,7 @@ export function syncFilterToUrl(filter: FilterState, scopedCategory?: string): v
   if (filter.freeShipping) params.set('ship', '1');
   if (filter.tag) params.set('tag', filter.tag);
   if (filter.favOnly) params.set('fav', '1');
-  if (filter.sort !== 'score-desc') params.set('sort', filter.sort);
+  if (filter.sort !== 'newest') params.set('sort', filter.sort);
 
   const qs = params.toString();
   const nextUrl = `${window.location.pathname}${qs ? `?${qs}` : ''}${window.location.hash}`;

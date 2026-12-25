@@ -67,6 +67,7 @@
 | `verdict` | string | ○ | 買いまわり目線での評価コメント |
 | `score` | int | ○ | `0`〜`100`。`scoreBreakdown` の5項目合計と厳密一致 |
 | `scoreBreakdown` | object | ○ | 下記「5. 採点基準」参照 |
+| `addedAt` | string | △ | 初回登録日 `YYYY-MM-DD`（新規追加時に当日を設定。既存商品の更新チェック時は変更しない） |
 | `priceCheckedAt` | string | ○ | 最終確認日 `YYYY-MM-DD` |
 | `status` | enum | ○ | `"active"` または `"archived"` |
 
@@ -101,6 +102,7 @@
     "practicality": 13,
     "bonus": 6
   },
+  "addedAt": "2026-12-25",
   "priceCheckedAt": "2026-12-25",
   "status": "active"
 }

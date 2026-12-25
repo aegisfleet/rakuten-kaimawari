@@ -11,6 +11,7 @@ import {
   DEFAULT_FILTER,
   countActiveFacets,
   filterAndSortItems,
+  getTodayJstDateKey,
   parseFilterFromUrl,
   syncFilterToUrl,
 } from './search';
@@ -114,7 +115,8 @@ export function initCatalogPage(): void {
       filter.freeShipping ||
       (!scopedTag && filter.tag) ||
       filter.favOnly ||
-      filter.sort !== 'score-desc'
+      filter.sort !== 'newest' ||
+      Boolean(grid.dataset.buildDate && grid.dataset.buildDate !== getTodayJstDateKey())
   );
 
   const searchInput = document.getElementById('catalog-search') as HTMLInputElement | null;
