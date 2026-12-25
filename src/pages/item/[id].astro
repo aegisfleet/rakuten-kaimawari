@@ -6,6 +6,7 @@ import ShopCounter from '../../components/ShopCounter.astro';
 import Icon from '../../components/Icon.astro';
 import categories from '../../data/categories.json';
 import { getPriceBenchmarkMeta, getScoreBadgeClasses } from '../../lib/renderCard';
+import { isNewItem } from '../../lib/search';
 
 export async function getStaticPaths() {
   const entries = await getCollection('items', ({ data }) => data.status === 'active');
@@ -22,6 +23,7 @@ const categoryInfo = categories.find((c) => c.slug === item.category);
 const targetUrl = item.shortUrl ?? item.affiliateUrl;
 const scoreColor = getScoreBadgeClasses(item.score);
 const benchmarkMeta = item.priceBenchmark ? getPriceBenchmarkMeta(item.priceBenchmark.verdict) : null;
+const isNew = isNewItem(item.addedAt, item.priceCheckedAt);
 
 const allActive = await getCollection('items', ({ data }) => data.status === 'active');
 const allItems = allActive.map((e) => e.data);
@@ -148,8 +150,15 @@ const breakdownRows = [
             <p class="text-xs">画像なし（楽天市場で確認）</p>
           </div>
         )}
-        <div class={`absolute top-4 left-4 px-3 py-1 rounded-full text-sm font-extrabold tabular-nums shadow-sm ${scoreColor}`}>
-          お買い得スコア {item.score}点
+        <div class="absolute top-4 left-4 flex items-center gap-1.5">
+          {isNew && (
+            <span class="px-2.5 py-1 rounded-full text-xs font-extrabold tracking-wide bg-rose-500 text-white shadow-sm">
+              NEW
+            </span>
+          )}
+          <div class={`px-3 py-1 rounded-full text-sm font-extrabold tabular-nums shadow-sm ${scoreColor}`}>
+            お買い得スコア {item.score}点
+          </div>
         </div>
       </div>
 

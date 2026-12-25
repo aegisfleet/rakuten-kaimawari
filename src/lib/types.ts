@@ -42,6 +42,7 @@ export interface CatalogItem {
   verdict: string;
   score: number;
   scoreBreakdown: ScoreBreakdown;
+  addedAt?: string;
   priceCheckedAt: string;
   status: 'active' | 'archived';
 }
@@ -63,7 +64,7 @@ export interface PickedItem {
 }
 
 export type PriceRange = 'all' | '1000' | '1001-1500' | '1501-2000';
-export type SortKey = 'score-desc' | 'price-asc' | 'cost-desc' | 'efficiency-desc' | 'checked-desc';
+export type SortKey = 'newest' | 'score-desc' | 'price-asc' | 'cost-desc' | 'efficiency-desc' | 'checked-desc';
 export type ViewMode = 'grid' | 'list';
 
 export interface FilterState {

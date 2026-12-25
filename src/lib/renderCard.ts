@@ -1,5 +1,6 @@
 import type { CatalogItem, CategoryInfo, PriceBenchmarkVerdict } from './types';
 import { renderIconSvg } from './icons';
+import { isNewItem } from './search';
 
 export function escapeHtml(str: string): string {
   return str
@@ -107,6 +108,11 @@ export function renderItemCardHtml(item: CatalogItem, opts: RenderCardOptions): 
       ${mediaHtml}
     </a>
     <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 pointer-events-none">
+      ${
+        isNewItem(item.addedAt, item.priceCheckedAt)
+          ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-rose-500 text-white shadow-sm">NEW</span>'
+          : ''
+      }
       <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums shadow-sm ${scoreCls}">
         ${item.score}<span class="text-[10px] font-semibold opacity-90 ml-0.5">点</span>
       </span>

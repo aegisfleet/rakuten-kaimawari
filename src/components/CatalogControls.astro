@@ -199,6 +199,7 @@ const suggestionTags = popularTags.length > 0 ? popularTags.slice(0, 8) : defaul
         aria-label="並び替え"
         class="h-8 border border-border-strong rounded-lg px-2.5 bg-surface text-ink font-medium cursor-pointer"
       >
+        <option value="newest">新着順</option>
         <option value="score-desc">総合スコア順</option>
         <option value="price-asc">価格が安い順</option>
         <option value="cost-desc">単価コスパ順</option>
@@ -244,11 +245,12 @@ const suggestionTags = popularTags.length > 0 ? popularTags.slice(0, 8) : defaul
         aria-label="並び替え"
         class="h-8 border border-border-strong rounded-lg px-2 bg-surface text-ink text-xs font-medium cursor-pointer"
       >
+        <option value="newest">新着順</option>
         <option value="score-desc">スコア順</option>
         <option value="price-asc">安い順</option>
         <option value="cost-desc">コスパ順</option>
         <option value="efficiency-desc">効率順</option>
-        <option value="checked-desc">新着順</option>
+        <option value="checked-desc">更新順</option>
       </select>
       <button
         type="button"

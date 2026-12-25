@@ -3,6 +3,7 @@ import type { CollectionEntry } from 'astro:content';
 import categories from '../data/categories.json';
 import Icon from './Icon.astro';
 import { getPriceBenchmarkMeta, getScoreBadgeClasses } from '../lib/renderCard';
+import { isNewItem } from '../lib/search';
 
 interface Props {
   item: CollectionEntry<'items'>['data'];
@@ -15,6 +16,7 @@ const targetUrl = item.shortUrl ?? item.affiliateUrl;
 const detailUrl = `${base}/item/${item.id}/`;
 const scoreColor = getScoreBadgeClasses(item.score);
 const benchmarkMeta = item.priceBenchmark ? getPriceBenchmarkMeta(item.priceBenchmark.verdict) : null;
+const isNew = isNewItem(item.addedAt, item.priceCheckedAt);
 const visibleTags = item.tags.slice(0, 3);
 const extraTagCount = item.tags.length - visibleTags.length;
 ---
@@ -53,6 +55,11 @@ const extraTagCount = item.tags.length - visibleTags.length;
     </a>
 
     <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 pointer-events-none">
+      {isNew && (
+        <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold tracking-wide bg-rose-500 text-white shadow-sm">
+          NEW
+        </span>
+      )}
       <span class={`px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums shadow-sm ${scoreColor}`}>
         {item.score}<span class="text-[10px] font-semibold opacity-90 ml-0.5">点</span>
       </span>

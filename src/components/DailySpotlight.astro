@@ -1,0 +1,477 @@
+---
+import type { CatalogItem } from '../lib/types';
+import { dailyHash } from '../lib/search';
+import { getPriceBenchmarkMeta, getScoreBadgeClasses } from '../lib/renderCard';
+import Icon from './Icon.astro';
+
+interface Props {
+  items: CatalogItem[];
+  todayKey: string;
+}
+
+const { items, todayKey } = Astro.props;
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+function pickDailyThree(list: CatalogItem[], dateKey: string) {
+  const usedIds = new Set<string>();
+  const usedShops = new Set<string>();
+
+  const pickOne = (
+    slotLabel: string,
+    slotBadgeClass: string,
+    predicate: (item: CatalogItem) => boolean,
+    salt: string
+  ) => {
+    const candidates = list
+      .filter((item) => !usedIds.has(item.id) && !usedShops.has(item.shopId) && predicate(item))
+      .sort((a, b) => dailyHash(`${salt}:${a.id}`, dateKey) - dailyHash(`${salt}:${b.id}`, dateKey));
+    const picked = candidates[0] ?? list.find((item) => !usedIds.has(item.id) && !usedShops.has(item.shopId));
+    if (!picked) return null;
+    usedIds.add(picked.id);
+    usedShops.add(picked.shopId);
+    return { slotLabel, slotBadgeClass, item: picked };
+  };
+
+  return [
+    pickOne(
+      '相場より安め',
+      'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+      (i) => i.priceBenchmark?.verdict === 'cheaper',
+      'slot-cheaper'
+    ),
+    pickOne(
+      '1,000円ポッキリ',
+      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+      (i) => i.price === 1000,
+      'slot-1000'
+    ),
+    pickOne(
+      '厳選高評価',
+      'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30',
+      (i) => i.score >= 85,
+      'slot-top'
+    ),
+  ].filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+}
+
+const initialPicks = pickDailyThree(items, todayKey);
+const displayDate = todayKey.slice(5).replace('-', '/');
+---
+
+<section
+  id="daily-spotlight"
+  data-build-date={todayKey}
+  class="mb-5 rounded-2xl border border-border bg-surface p-4 sm:p-5 shadow-[0_1px_2px_rgba(0,0,0,0.03)]"
+>
+  <div class="flex flex-wrap items-center justify-between gap-2.5 mb-3.5">
+    <div class="flex items-center gap-2 min-w-0">
+      <span class="inline-flex items-center justify-center w-7 h-7 rounded-lg bg-amber-100 text-amber-700 dark:bg-amber-500/20 dark:text-amber-300 shrink-0">
+        <Icon name="sparkles" class="w-4 h-4" />
+      </span>
+      <div class="min-w-0">
+        <div class="flex items-center gap-2 flex-wrap">
+          <h2 class="text-sm sm:text-base font-extrabold text-ink tracking-tight">
+            今日のポちのピックアップ
+          </h2>
+          <span
+            id="daily-spotlight-date"
+            class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-surface-subtle text-ink-muted border border-border tabular-nums"
+          >
+            {displayDate} 日替わり
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <button
+      type="button"
+      id="kaimawari-gacha-btn"
+      aria-expanded="false"
+      aria-controls="kaimawari-gacha-panel"
+      class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-extrabold shadow-xs transition-all cursor-pointer active:scale-[0.98]"
+    >
+      <span aria-hidden="true">🎲</span>
+      <span>おまかせ3店舗ガチャ</span>
+    </button>
+  </div>
+
+  <!-- Daily 3 picks -->
+  <div id="daily-spotlight-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3">
+    {initialPicks.map(({ slotLabel, slotBadgeClass, item }) => {
+      const detailUrl = `${base}/item/${item.id}/`;
+      const targetUrl = item.shortUrl ?? item.affiliateUrl;
+      const scoreCls = getScoreBadgeClasses(item.score);
+      const bm = item.priceBenchmark ? getPriceBenchmarkMeta(item.priceBenchmark.verdict) : null;
+      return (
+        <div class="flex items-center gap-3 p-2.5 rounded-xl border border-border bg-surface-subtle/40 hover:border-border-strong transition-colors min-w-0">
+          <a
+            href={detailUrl}
+            class="w-16 h-16 rounded-lg bg-white border border-border flex items-center justify-center overflow-hidden shrink-0 p-1"
+            aria-label={`${item.title}の詳細を見る`}
+          >
+            {item.imageUrl ? (
+              <>
+                <img
+                  src={item.imageUrl}
+                  alt={item.title}
+                  loading="lazy"
+                  referrerpolicy="no-referrer"
+                  onerror="this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');"
+                  class="w-full h-full object-contain"
+                />
+                <span class="hidden text-xl text-stone-500">📦</span>
+              </>
+            ) : (
+              <span class="text-xl text-stone-500">📦</span>
+            )}
+          </a>
+
+          <div class="min-w-0 flex-1 space-y-1">
+            <div class="flex items-center gap-1.5 flex-wrap">
+              <span class={`text-[10px] font-bold px-1.5 py-0.2 rounded border ${slotBadgeClass}`}>
+                {slotLabel}
+              </span>
+              <span class={`text-[10px] font-extrabold px-1.5 py-0.2 rounded tabular-nums ${scoreCls}`}>
+                {item.score}点
+              </span>
+            </div>
+
+            <a
+              href={detailUrl}
+              class="block text-xs font-bold text-ink leading-snug line-clamp-2 hover:text-brand-text transition-colors"
+            >
+              {item.title}
+            </a>
+
+            <div class="flex items-center justify-between gap-2 pt-0.5">
+              <div class="flex items-baseline gap-1.5 min-w-0 flex-wrap">
+                <span class="text-sm font-extrabold text-brand-text tabular-nums">
+                  ¥{item.price.toLocaleString('ja-JP')}
+                </span>
+                {bm && (
+                  <span class="text-[10px] text-ink-subtle truncate">
+                    {bm.label}
+                  </span>
+                )}
+              </div>
+
+              <button
+                type="button"
+                data-pick-btn
+                data-pick-style="compact"
+                data-id={item.id}
+                data-shop-id={item.shopId}
+                data-shop-name={item.shopName}
+                data-price={item.price}
+                data-title={item.title}
+                data-target-url={targetUrl}
+                data-image-url={item.imageUrl ?? ''}
+                aria-pressed="false"
+                class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold transition-all cursor-pointer bg-surface text-ink border-border-strong hover:bg-surface-subtle"
+              >
+                <Icon name="plus" class="w-3 h-3" />
+                <span>候補</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      );
+    })}
+  </div>
+
+  <!-- Gacha drawer (hidden until button click) -->
+  <div
+    id="kaimawari-gacha-panel"
+    class="hidden mt-4 pt-4 border-t border-border"
+  >
+    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+      <div class="flex items-center gap-2 flex-wrap">
+        <p class="text-xs sm:text-sm font-extrabold text-ink">
+          🎲 おまかせ3店舗セット（ショップ重複なし）
+        </p>
+        <span
+          id="gacha-total-badge"
+          class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-brand-soft text-brand-text border border-brand/20 tabular-nums"
+        ></span>
+      </div>
+      <div class="flex items-center gap-1.5">
+        <button
+          type="button"
+          id="gacha-reroll-btn"
+          class="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border border-border-strong bg-surface text-ink text-xs font-bold hover:bg-surface-subtle cursor-pointer transition-colors"
+        >
+          <span>もう1回引く</span>
+        </button>
+        <button
+          type="button"
+          id="gacha-add-all-btn"
+          class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-extrabold cursor-pointer transition-colors"
+        >
+          <Icon name="plus" class="w-3.5 h-3.5" />
+          <span>まとめて候補に追加</span>
+        </button>
+        <button
+          type="button"
+          id="gacha-close-btn"
+          aria-label="ガチャ結果を閉じる"
+          class="w-7 h-7 rounded-lg inline-flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-subtle cursor-pointer"
+        >
+          <Icon name="x" class="w-4 h-4" />
+        </button>
+      </div>
+    </div>
+
+    <div id="gacha-results-grid" class="grid grid-cols-1 md:grid-cols-3 gap-3"></div>
+  </div>
+</section>
+
+<script>
+  import type { CatalogItem } from '../lib/types';
+  import { dailyHash, getTodayJstDateKey } from '../lib/search';
+  import { escapeHtml, getPriceBenchmarkMeta, getScoreBadgeClasses } from '../lib/renderCard';
+  import { renderIconSvg } from '../lib/icons';
+  import { initStoresFromStorage, picksStore, togglePick } from '../stores/userState';
+  import { syncActionButtons } from '../lib/buttonSync';
+
+  let spotlightItemsCache: CatalogItem[] | null = null;
+  let currentGachaItems: CatalogItem[] = [];
+
+  async function loadSpotlightItems(base: string): Promise<CatalogItem[]> {
+    if (spotlightItemsCache) return spotlightItemsCache;
+    const res = await fetch(`${base}/items.json`);
+    if (!res.ok) throw new Error('Failed to load items.json');
+    spotlightItemsCache = (await res.json()) as CatalogItem[];
+    return spotlightItemsCache;
+  }
+
+  function renderMiniCard(
+    item: CatalogItem,
+    base: string,
+    slotLabel: string,
+    slotBadgeClass: string
+  ): string {
+    const detailUrl = `${base}/item/${item.id}/`;
+    const targetUrl = item.shortUrl ?? item.affiliateUrl;
+    const scoreCls = getScoreBadgeClasses(item.score);
+    const bm = item.priceBenchmark ? getPriceBenchmarkMeta(item.priceBenchmark.verdict) : null;
+    const imgHtml = item.imageUrl
+      ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" referrerpolicy="no-referrer" onerror="this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');" class="w-full h-full object-contain" /><span class="hidden text-xl text-stone-500">📦</span>`
+      : `<span class="text-xl text-stone-500">📦</span>`;
+
+    return `<div class="flex items-center gap-3 p-2.5 rounded-xl border border-border bg-surface-subtle/40 hover:border-border-strong transition-colors min-w-0">
+      <a href="${escapeHtml(detailUrl)}" class="w-16 h-16 rounded-lg bg-white border border-border flex items-center justify-center overflow-hidden shrink-0 p-1" aria-label="${escapeHtml(item.title)}の詳細を見る">
+        ${imgHtml}
+      </a>
+      <div class="min-w-0 flex-1 space-y-1">
+        <div class="flex items-center gap-1.5 flex-wrap">
+          <span class="text-[10px] font-bold px-1.5 py-0.2 rounded border ${slotBadgeClass}">${escapeHtml(slotLabel)}</span>
+          <span class="text-[10px] font-extrabold px-1.5 py-0.2 rounded tabular-nums ${scoreCls}">${item.score}点</span>
+        </div>
+        <a href="${escapeHtml(detailUrl)}" class="block text-xs font-bold text-ink leading-snug line-clamp-2 hover:text-brand-text transition-colors">
+          ${escapeHtml(item.title)}
+        </a>
+        <div class="flex items-center justify-between gap-2 pt-0.5">
+          <div class="flex items-baseline gap-1.5 min-w-0 flex-wrap">
+            <span class="text-sm font-extrabold text-brand-text tabular-nums">¥${item.price.toLocaleString('ja-JP')}</span>
+            ${bm ? `<span class="text-[10px] text-ink-subtle truncate">${bm.label}</span>` : ''}
+          </div>
+          <button
+            type="button"
+            data-pick-btn
+            data-pick-style="compact"
+            data-id="${escapeHtml(item.id)}"
+            data-shop-id="${escapeHtml(item.shopId)}"
+            data-shop-name="${escapeHtml(item.shopName)}"
+            data-price="${item.price}"
+            data-title="${escapeHtml(item.title)}"
+            data-target-url="${escapeHtml(targetUrl)}"
+            data-image-url="${escapeHtml(item.imageUrl ?? '')}"
+            aria-pressed="false"
+            class="shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg border text-[11px] font-bold transition-all cursor-pointer bg-surface text-ink border-border-strong hover:bg-surface-subtle"
+          >
+            ${renderIconSvg('plus', 'w-3 h-3')}
+            <span>候補</span>
+          </button>
+        </div>
+      </div>
+    </div>`;
+  }
+
+  function pickDailyThreeClient(list: CatalogItem[], dateKey: string) {
+    const usedIds = new Set<string>();
+    const usedShops = new Set<string>();
+
+    const pickOne = (
+      slotLabel: string,
+      slotBadgeClass: string,
+      predicate: (item: CatalogItem) => boolean,
+      salt: string
+    ) => {
+      const candidates = list
+        .filter((item) => !usedIds.has(item.id) && !usedShops.has(item.shopId) && predicate(item))
+        .sort((a, b) => dailyHash(`${salt}:${a.id}`, dateKey) - dailyHash(`${salt}:${b.id}`, dateKey));
+      const picked = candidates[0] ?? list.find((item) => !usedIds.has(item.id) && !usedShops.has(item.shopId));
+      if (!picked) return null;
+      usedIds.add(picked.id);
+      usedShops.add(picked.shopId);
+      return { slotLabel, slotBadgeClass, item: picked };
+    };
+
+    return [
+      pickOne(
+        '相場より安め',
+        'bg-emerald-50 text-emerald-700 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30',
+        (i) => i.priceBenchmark?.verdict === 'cheaper',
+        'slot-cheaper'
+      ),
+      pickOne(
+        '1,000円ポッキリ',
+        'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+        (i) => i.price === 1000,
+        'slot-1000'
+      ),
+      pickOne(
+        '厳選高評価',
+        'bg-blue-50 text-blue-700 border-blue-200 dark:bg-blue-500/15 dark:text-blue-300 dark:border-blue-500/30',
+        (i) => i.score >= 85,
+        'slot-top'
+      ),
+    ].filter((entry): entry is NonNullable<typeof entry> => entry !== null);
+  }
+
+  function drawGachaItems(allItems: CatalogItem[], count = 3): CatalogItem[] {
+    const existingPicks = Object.values(picksStore.get());
+    const usedShops = new Set(existingPicks.map((p) => p.shopId));
+    const pool = allItems.filter((item) => !usedShops.has(item.shopId));
+    const source = pool.length >= count ? [...pool] : [...allItems];
+
+    // Fisher-Yates shuffle
+    for (let i = source.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [source[i], source[j]] = [source[j], source[i]];
+    }
+
+    const picked: CatalogItem[] = [];
+    const pickedShops = new Set<string>();
+    for (const item of source) {
+      if (pickedShops.has(item.shopId)) continue;
+      picked.push(item);
+      pickedShops.add(item.shopId);
+      if (picked.length >= count) break;
+    }
+    return picked;
+  }
+
+  function initDailySpotlight() {
+    const root = document.getElementById('daily-spotlight');
+    if (!root || root.dataset.bound === 'true') return;
+    root.dataset.bound = 'true';
+
+    initStoresFromStorage();
+    const base = document.body.dataset.base ?? '';
+    const todayKey = getTodayJstDateKey();
+    const buildDate = root.dataset.buildDate ?? '';
+    const dateBadge = document.getElementById('daily-spotlight-date');
+    const dailyGrid = document.getElementById('daily-spotlight-grid');
+    const gachaBtn = document.getElementById('kaimawari-gacha-btn');
+    const gachaPanel = document.getElementById('kaimawari-gacha-panel');
+    const gachaGrid = document.getElementById('gacha-results-grid');
+    const gachaTotalBadge = document.getElementById('gacha-total-badge');
+    const gachaRerollBtn = document.getElementById('gacha-reroll-btn');
+    const gachaAddAllBtn = document.getElementById('gacha-add-all-btn');
+    const gachaCloseBtn = document.getElementById('gacha-close-btn');
+
+    // Refresh daily 3 picks automatically when date advances past build date
+    if (buildDate && buildDate !== todayKey && dailyGrid) {
+      if (dateBadge) {
+        dateBadge.textContent = `${todayKey.slice(5).replace('-', '/')} 日替わり`;
+      }
+      loadSpotlightItems(base)
+        .then((items) => {
+          const picks = pickDailyThreeClient(items, todayKey);
+          dailyGrid.innerHTML = picks
+            .map((p) => renderMiniCard(p.item, base, p.slotLabel, p.slotBadgeClass))
+            .join('');
+          syncActionButtons();
+        })
+        .catch(() => {});
+    }
+
+    async function runGacha() {
+      if (!gachaPanel || !gachaGrid) return;
+      try {
+        const items = await loadSpotlightItems(base);
+        currentGachaItems = drawGachaItems(items, 3);
+        const total = currentGachaItems.reduce((sum, item) => sum + item.price, 0);
+        if (gachaTotalBadge) {
+          gachaTotalBadge.textContent = `合計 ¥${total.toLocaleString('ja-JP')}（${currentGachaItems.length}店舗）`;
+        }
+        gachaGrid.innerHTML = currentGachaItems
+          .map((item, idx) =>
+            renderMiniCard(
+              item,
+              base,
+              `ガチャ #${idx + 1}`,
+              'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30'
+            )
+          )
+          .join('');
+        gachaPanel.classList.remove('hidden');
+        gachaBtn?.setAttribute('aria-expanded', 'true');
+        if (gachaAddAllBtn) {
+          gachaAddAllBtn.innerHTML = `${renderIconSvg('plus', 'w-3.5 h-3.5')}<span>まとめて候補に追加</span>`;
+        }
+        syncActionButtons();
+      } catch {
+        // ignore network errors
+      }
+    }
+
+    gachaBtn?.addEventListener('click', () => {
+      if (gachaPanel && !gachaPanel.classList.contains('hidden')) {
+        runGacha();
+      } else {
+        runGacha();
+      }
+    });
+
+    gachaRerollBtn?.addEventListener('click', () => {
+      runGacha();
+    });
+
+    gachaAddAllBtn?.addEventListener('click', () => {
+      const currentPicks = picksStore.get();
+      let addedCount = 0;
+      for (const item of currentGachaItems) {
+        if (!currentPicks[item.id]) {
+          togglePick({
+            id: item.id,
+            shopId: item.shopId,
+            shopName: item.shopName,
+            price: item.price,
+            title: item.title,
+            targetUrl: item.shortUrl ?? item.affiliateUrl,
+            imageUrl: item.imageUrl,
+          });
+          addedCount += 1;
+        }
+      }
+      syncActionButtons();
+      if (gachaAddAllBtn) {
+        gachaAddAllBtn.innerHTML = `${renderIconSvg('check', 'w-3.5 h-3.5')}<span>${addedCount > 0 ? `${addedCount}店舗を追加しました` : 'すべて追加済み'}</span>`;
+      }
+    });
+
+    gachaCloseBtn?.addEventListener('click', () => {
+      gachaPanel?.classList.add('hidden');
+      gachaBtn?.setAttribute('aria-expanded', 'false');
+    });
+  }
+
+  document.addEventListener('astro:page-load', initDailySpotlight);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initDailySpotlight);
+  } else {
+    initDailySpotlight();
+  }
+</script>
