@@ -27,16 +27,24 @@ const extraTagCount = item.tags.length - visibleTags.length;
   data-checked={item.priceCheckedAt}
 >
   <div class="item-card-media relative bg-white aspect-[4/3] sm:aspect-[16/10] border-b border-border flex items-center justify-center overflow-hidden">
-    <a href={detailUrl} class="group/media block w-full h-full" aria-label={`${item.title}の詳細を見る`}>
+    <a href={detailUrl} class="group/media flex items-center justify-center w-full h-full" aria-label={`${item.title}の詳細を見る`}>
       {item.imageUrl ? (
-        <img
-          src={item.imageUrl}
-          alt={item.title}
-          loading="lazy"
-          class="w-full h-full object-contain p-2.5 transition-transform duration-300 group-hover/media:scale-[1.03]"
-        />
+        <>
+          <img
+            src={item.imageUrl}
+            alt={item.title}
+            loading="lazy"
+            referrerpolicy="no-referrer"
+            onerror="this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');"
+            class="w-full h-full object-contain p-2.5 text-stone-500 transition-transform duration-300 group-hover/media:scale-[1.03]"
+          />
+          <div class="hidden text-center px-4 text-stone-500">
+            <div class="text-3xl mb-1">{categoryInfo?.icon ?? '📦'}</div>
+            <p class="text-xs">画像を表示できません</p>
+          </div>
+        </>
       ) : (
-        <div class="text-center px-4 text-stone-400">
+        <div class="text-center px-4 text-stone-500">
           <div class="text-3xl mb-1">{categoryInfo?.icon ?? '📦'}</div>
           <p class="text-xs">画像なし</p>
         </div>

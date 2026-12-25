@@ -128,13 +128,21 @@ const breakdownRows = [
       <!-- Image column -->
       <div class="md:col-span-5 bg-white border-b md:border-b-0 md:border-r border-border relative flex items-center justify-center p-6 sm:p-8 min-h-[260px]">
         {item.imageUrl ? (
-          <img
-            src={item.imageUrl}
-            alt={item.title}
-            class="w-full max-w-[320px] aspect-square object-contain"
-          />
+          <>
+            <img
+              src={item.imageUrl}
+              alt={item.title}
+              referrerpolicy="no-referrer"
+              onerror="this.classList.add('hidden');this.nextElementSibling?.classList.remove('hidden');"
+              class="w-full max-w-[320px] aspect-square object-contain text-stone-500"
+            />
+            <div class="hidden text-center text-stone-500">
+              <div class="text-5xl mb-2">{categoryInfo?.icon ?? '📦'}</div>
+              <p class="text-xs">画像を表示できません（楽天市場で確認）</p>
+            </div>
+          </>
         ) : (
-          <div class="text-center text-stone-400">
+          <div class="text-center text-stone-500">
             <div class="text-5xl mb-2">{categoryInfo?.icon ?? '📦'}</div>
             <p class="text-xs">画像なし（楽天市場で確認）</p>
           </div>
