@@ -1,0 +1,178 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ShopCounter from '../components/ShopCounter.astro';
+import Icon from '../components/Icon.astro';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+---
+
+<BaseLayout
+  title="お気に入り一覧 | ポちの楽天買いまわりお買い得カタログ"
+  description="ブラウザに保存したお気に入り商品のリストです。"
+>
+  <div class="mb-6 flex flex-wrap items-center justify-between gap-3">
+    <div>
+      <a
+        href={`${base}/`}
+        class="inline-flex items-center gap-1 text-xs font-medium text-ink-muted hover:text-ink transition-colors mb-1"
+      >
+        <Icon name="arrow-left" class="w-3.5 h-3.5" />
+        <span>カタログへ戻る</span>
+      </a>
+      <h1 class="text-xl sm:text-2xl font-extrabold text-ink flex items-center gap-2">
+        <span class="text-rose-500 inline-flex"><Icon name="heart" class="w-6 h-6" filled={true} /></span>
+        <span>お気に入り一覧</span>
+        <span id="fav-page-count" class="text-sm font-bold text-ink-muted tabular-nums">(0件)</span>
+      </h1>
+      <p class="text-xs text-ink-muted mt-1">
+        また買いたい定番品や比較したい商品のストックです（お使いのブラウザに保存されます）。
+      </p>
+    </div>
+
+    <button
+      type="button"
+      id="fav-clear-all-btn"
+      class="hidden items-center gap-1.5 text-xs font-semibold px-3 py-2 rounded-xl border border-border-strong text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 hover:bg-surface transition-colors cursor-pointer"
+    >
+      <Icon name="trash" class="w-3.5 h-3.5" />
+      <span>お気に入りをクリア</span>
+    </button>
+  </div>
+
+  <div id="fav-loading" class="py-12 text-center text-sm text-ink-muted">
+    お気に入りを読み込み中...
+  </div>
+
+  <section id="items-grid" class="hidden grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5" data-view="grid"></section>
+
+  <div
+    id="fav-empty"
+    class="hidden bg-surface rounded-2xl border border-border py-14 px-6 text-center"
+  >
+    <div class="w-12 h-12 rounded-full bg-rose-50 dark:bg-rose-500/15 text-rose-500 inline-flex items-center justify-center mb-3">
+      <Icon name="heart" class="w-6 h-6" />
+    </div>
+    <h2 class="text-base font-bold text-ink mb-1">まだお気に入りがありません</h2>
+    <p class="text-xs text-ink-muted mb-5 max-w-sm mx-auto leading-relaxed">
+      商品カードのハートボタン（♥）を押すと、いつでもここにストックして比較したり買いまわり候補に追加できます。
+    </p>
+    <a
+      href={`${base}/`}
+      class="inline-flex items-center gap-1.5 px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors"
+    >
+      商品を探す
+    </a>
+  </div>
+
+  <ShopCounter />
+</BaseLayout>
+
+<script>
+  import categories from '../data/categories.json';
+  import type { CatalogItem, CategoryInfo } from '../lib/types';
+  import {
+    favoritesStore,
+    picksStore,
+    clearFavorites,
+    initStoresFromStorage,
+  } from '../stores/userState';
+  import { renderItemCardHtml } from '../lib/renderCard';
+
+  let cachedItems: CatalogItem[] | null = null;
+  let storeUnsub: (() => void)[] = [];
+
+  async function loadItems(base: string): Promise<CatalogItem[]> {
+    if (cachedItems) return cachedItems;
+    const res = await fetch(`${base}/items.json`);
+    if (!res.ok) throw new Error('Failed to load items.json');
+    cachedItems = (await res.json()) as CatalogItem[];
+    return cachedItems;
+  }
+
+  function renderFavPage() {
+    const grid = document.getElementById('items-grid');
+    const empty = document.getElementById('fav-empty');
+    const loading = document.getElementById('fav-loading');
+    const countEl = document.getElementById('fav-page-count');
+    const clearBtn = document.getElementById('fav-clear-all-btn');
+    if (!grid || !cachedItems) return;
+
+    const base = document.body.dataset.base ?? '';
+    const favs = favoritesStore.get();
+    const picks = picksStore.get();
+    const favItems = cachedItems.filter((item) => Boolean(favs[item.id]));
+
+    loading?.classList.add('hidden');
+    if (countEl) countEl.textContent = `(${favItems.length}件)`;
+    if (clearBtn) {
+      clearBtn.classList.toggle('hidden', favItems.length === 0);
+      clearBtn.classList.toggle('inline-flex', favItems.length > 0);
+    }
+
+    if (favItems.length === 0) {
+      grid.classList.add('hidden');
+      grid.innerHTML = '';
+      empty?.classList.remove('hidden');
+      return;
+    }
+
+    empty?.classList.add('hidden');
+    grid.classList.remove('hidden');
+    grid.innerHTML = favItems
+      .map((item) =>
+        renderItemCardHtml(item, {
+          base,
+          categories: categories as CategoryInfo[],
+          isFav: true,
+          isPicked: Boolean(picks[item.id]),
+        })
+      )
+      .join('');
+  }
+
+  async function setupFavPage() {
+    const grid = document.getElementById('items-grid');
+    if (!grid) return;
+
+    initStoresFromStorage();
+    const base = document.body.dataset.base ?? '';
+    const clearBtn = document.getElementById('fav-clear-all-btn');
+    if (clearBtn && !clearBtn.dataset.bound) {
+      clearBtn.dataset.bound = '1';
+      clearBtn.addEventListener('click', () => {
+        if (confirm('お気に入りをすべて削除しますか？')) {
+          clearFavorites();
+        }
+      });
+    }
+
+    grid.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const tagChip = target?.closest<HTMLButtonElement>('[data-tag-chip]');
+      if (tagChip?.dataset.tagChip) {
+        window.location.href = `${base}/?tag=${encodeURIComponent(tagChip.dataset.tagChip)}`;
+      }
+    });
+
+    try {
+      await loadItems(base);
+      renderFavPage();
+    } catch {
+      const loading = document.getElementById('fav-loading');
+      if (loading) loading.textContent = '商品の読み込みに失敗しました。再読み込みしてください。';
+    }
+
+    storeUnsub.forEach((fn) => fn());
+    storeUnsub = [
+      favoritesStore.subscribe(() => renderFavPage()),
+      picksStore.subscribe(() => renderFavPage()),
+    ];
+  }
+
+  document.addEventListener('astro:page-load', () => {
+    if (window.location.pathname.includes('/favorites')) {
+      setupFavPage();
+    }
+  });
+  setupFavPage();
+</script>

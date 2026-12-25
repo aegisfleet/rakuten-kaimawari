@@ -2,155 +2,144 @@
 import { getCollection } from 'astro:content';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import ItemCard from '../components/ItemCard.astro';
+import CatalogControls from '../components/CatalogControls.astro';
 import ShopCounter from '../components/ShopCounter.astro';
+import Icon from '../components/Icon.astro';
 import categories from '../data/categories.json';
+import type { CategoryInfo } from '../lib/types';
+
+const PAGE_SIZE = 12;
 
 const allEntries = await getCollection('items', ({ data }) => data.status === 'active');
-const items = allEntries.map((e) => e.data).sort((a, b) => b.score - a.score);
+const allItems = allEntries
+  .map((e) => e.data)
+  .sort((a, b) => b.score - a.score || a.price - b.price);
+
+const initialItems = allItems.slice(0, PAGE_SIZE);
+const remainingCount = Math.max(0, allItems.length - initialItems.length);
+
+const categoryCounts: Record<string, number> = {};
+const tagCounts = new Map<string, number>();
+
+for (const item of allItems) {
+  categoryCounts[item.category] = (categoryCounts[item.category] ?? 0) + 1;
+  for (const tag of item.tags) {
+    tagCounts.set(tag, (tagCounts.get(tag) ?? 0) + 1);
+  }
+}
+
+const popularTags = Array.from(tagCounts.entries())
+  .sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0], 'ja'))
+  .slice(0, 10)
+  .map(([tag]) => tag);
+
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <BaseLayout>
-  <section class="mb-6 bg-gradient-to-br from-amber-50 via-white to-orange-50 rounded-2xl border border-orange-200/80 p-5 md:p-6">
-    <div class="flex flex-col sm:flex-row items-center gap-5">
+  <!-- Compact warm-modern hero -->
+  <section class="mb-5 rounded-2xl border border-amber-200/80 dark:border-zinc-800 bg-gradient-to-br from-amber-50/90 via-surface to-orange-50/70 dark:from-zinc-900 dark:via-zinc-900 dark:to-amber-950/25 p-4 sm:p-6">
+    <div class="flex flex-col sm:flex-row items-center gap-4 sm:gap-5">
       <img
         src={`${base}/pochi-shopping.webp`}
         alt="お買い物をする柴犬ポち"
-        width="128"
-        height="128"
-        class="w-24 h-24 sm:w-28 sm:h-28 object-contain drop-shadow-sm shrink-0"
+        width="104"
+        height="104"
+        class="w-20 h-20 sm:w-24 sm:h-24 object-contain drop-shadow-sm shrink-0"
       />
-      <div class="text-center sm:text-left">
-        <h1 class="text-xl md:text-2xl font-extrabold text-slate-900 mb-2">
-          ポちの楽天買いまわりお買い得カタログ
+      <div class="text-center sm:text-left min-w-0 flex-1">
+        <h1 class="text-lg sm:text-2xl font-extrabold text-ink tracking-tight mb-1.5 leading-snug">
+          ポちの楽天買いまわり<br class="sm:hidden" />お買い得カタログ
         </h1>
-        <p class="text-sm text-slate-600 leading-relaxed">
-          「送料込み1,000円ポッキリ」の割高トラップを避けるため、実質単価・買いまわり効率・レビュー実績・実用性・還元上乗せの5軸（100点満点）で商品を採点しています。気になる商品をチェックすると下のバーで店舗数と合計金額を計算できます。
+        <p class="text-xs sm:text-sm text-ink-muted leading-relaxed">
+          「送料込み1,000円」の割高トラップを避けるため、実質単価・効率・レビュー・実用性・還元の5軸（100点満点）で採点。お気に入り保存や下の店舗カウンターで10店舗完走をサポートします。
         </p>
-      </div>
-    </div>
-  </section>
 
-  <section class="mb-6 flex flex-col gap-3">
-    <div class="flex flex-wrap gap-2" id="category-filters">
-      <button
-        type="button"
-        data-filter-category="all"
-        class="cat-btn px-3 py-1.5 rounded-full text-xs font-bold bg-slate-900 text-white cursor-pointer"
-      >
-        すべて ({items.length})
-      </button>
-      {categories.map((cat) => {
-        const count = items.filter((i) => i.category === cat.slug).length;
-        return (
+        <div id="hero-quick-filters" class="mt-3 flex flex-wrap items-center justify-center sm:justify-start gap-1.5">
           <button
             type="button"
-            data-filter-category={cat.slug}
-            class="cat-btn px-3 py-1.5 rounded-full text-xs font-semibold bg-white border border-slate-200 text-slate-700 hover:bg-slate-100 cursor-pointer"
+            data-quick-filter="price-1000"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface border border-amber-300/80 dark:border-zinc-700 text-ink hover:border-brand hover:text-brand-text transition-colors cursor-pointer"
           >
-            {cat.icon} {cat.name} ({count})
+            # 1,000円ポッキリ
           </button>
-        );
-      })}
-    </div>
-
-    <div class="flex flex-wrap items-center justify-between gap-3 bg-white p-3 rounded-xl border border-slate-200">
-      <div class="flex flex-wrap items-center gap-2 text-xs">
-        <span class="font-semibold text-slate-500">価格帯:</span>
-        <select
-          id="price-filter"
-          class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium"
-        >
-          <option value="all">すべて（1,000〜2,000円）</option>
-          <option value="1000">1,000円ポッキリ</option>
-          <option value="1001-1500">1,001〜1,500円</option>
-          <option value="1501-2000">1,501〜2,000円</option>
-        </select>
-      </div>
-
-      <div class="flex items-center gap-2 text-xs">
-        <span class="font-semibold text-slate-500">並び替え:</span>
-        <select
-          id="sort-select"
-          class="border border-slate-300 rounded-lg px-2.5 py-1.5 bg-white text-slate-800 font-medium"
-        >
-          <option value="score-desc">お買い得スコア順</option>
-          <option value="price-asc">価格が安い順</option>
-          <option value="checked-desc">チェック日が新しい順</option>
-        </select>
+          <button
+            type="button"
+            data-quick-filter="score-85"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface border border-emerald-300/80 dark:border-zinc-700 text-emerald-700 dark:text-emerald-300 hover:border-emerald-500 transition-colors cursor-pointer"
+          >
+            ★ 85点以上の厳選品
+          </button>
+          <button
+            type="button"
+            data-quick-filter="tag-mail"
+            class="px-2.5 py-1 rounded-full text-[11px] font-bold bg-surface border border-border-strong text-ink-muted hover:text-ink transition-colors cursor-pointer"
+          >
+            # メール便
+          </button>
+        </div>
       </div>
     </div>
   </section>
 
-  <section id="items-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
-    {items.map((item) => <ItemCard item={item} />)}
+  <CatalogControls
+    categories={categories as CategoryInfo[]}
+    categoryCounts={categoryCounts}
+    totalCount={allItems.length}
+    popularTags={popularTags}
+  />
+
+  <section
+    id="items-grid"
+    data-view="grid"
+    class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-5"
+  >
+    {initialItems.map((item) => <ItemCard item={item} />)}
   </section>
 
-  <p id="empty-state" class="hidden text-center py-12 text-sm text-slate-500">
-    条件に一致する商品がまだ登録されていません。
-  </p>
+  <div
+    id="empty-state"
+    class="hidden bg-surface rounded-2xl border border-border py-14 px-6 text-center"
+  >
+    <p class="text-sm font-bold text-ink mb-1">条件に一致する商品が見つかりませんでした</p>
+    <p class="text-xs text-ink-muted mb-4">
+      キーワードを短くするか、絞り込み条件をリセットしてお試しください。
+    </p>
+    <button
+      type="button"
+      id="empty-reset-btn"
+      class="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-surface-subtle hover:bg-border border border-border-strong text-xs font-bold text-ink cursor-pointer"
+    >
+      <Icon name="x" class="w-3.5 h-3.5" />
+      <span>絞り込みをリセット</span>
+    </button>
+  </div>
+
+  <div id="load-more-wrap" class={remainingCount > 0 ? 'mt-7 text-center' : 'hidden mt-7 text-center'}>
+    <button
+      type="button"
+      id="load-more-btn"
+      class="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-surface border border-border-strong hover:bg-surface-subtle text-sm font-bold text-ink shadow-xs transition-all cursor-pointer active:scale-[0.98]"
+    >
+      <span>もっと見る</span>
+      <span class="text-xs font-semibold text-ink-muted tabular-nums">
+        （残り <span id="load-more-remaining">{remainingCount}</span> 件）
+      </span>
+      <Icon name="chevron-down" class="w-4 h-4 text-ink-muted" />
+    </button>
+  </div>
 
   <ShopCounter />
 </BaseLayout>
 
 <script>
-  let activeCategory = 'all';
-  const grid = document.getElementById('items-grid');
-  const emptyState = document.getElementById('empty-state');
-  const priceSelect = document.getElementById('price-filter') as HTMLSelectElement | null;
-  const sortSelect = document.getElementById('sort-select') as HTMLSelectElement | null;
-  const catButtons = document.querySelectorAll<HTMLButtonElement>('.cat-btn');
+  import { initCatalogPage } from '../lib/catalogClient';
 
-  function applyFiltersAndSort() {
-    if (!grid) return;
-    const cards = Array.from(grid.querySelectorAll<HTMLElement>('.item-card'));
-    const priceRange = priceSelect?.value ?? 'all';
-    const sortBy = sortSelect?.value ?? 'score-desc';
-
-    cards.sort((a, b) => {
-      if (sortBy === 'price-asc') {
-        return Number(a.dataset.price) - Number(b.dataset.price);
-      }
-      if (sortBy === 'checked-desc') {
-        return (b.dataset.checked ?? '').localeCompare(a.dataset.checked ?? '');
-      }
-      return Number(b.dataset.score) - Number(a.dataset.score);
+  if (!(window as unknown as { __rkCatalogListenerBound?: boolean }).__rkCatalogListenerBound) {
+    (window as unknown as { __rkCatalogListenerBound?: boolean }).__rkCatalogListenerBound = true;
+    document.addEventListener('astro:page-load', () => {
+      initCatalogPage();
     });
-
-    let visibleCount = 0;
-    cards.forEach((card) => {
-      grid.appendChild(card);
-      const cat = card.dataset.category ?? '';
-      const price = Number(card.dataset.price ?? 0);
-
-      const matchCat = activeCategory === 'all' || cat === activeCategory;
-      let matchPrice = true;
-      if (priceRange === '1000') matchPrice = price === 1000;
-      else if (priceRange === '1001-1500') matchPrice = price >= 1001 && price <= 1500;
-      else if (priceRange === '1501-2000') matchPrice = price >= 1501 && price <= 2000;
-
-      const show = matchCat && matchPrice;
-      card.classList.toggle('hidden', !show);
-      if (show) visibleCount += 1;
-    });
-
-    emptyState?.classList.toggle('hidden', visibleCount > 0);
   }
-
-  catButtons.forEach((btn) => {
-    btn.addEventListener('click', () => {
-      activeCategory = btn.dataset.filterCategory ?? 'all';
-      catButtons.forEach((b) => {
-        const isSelected = b === btn;
-        b.classList.toggle('bg-slate-900', isSelected);
-        b.classList.toggle('text-white', isSelected);
-        b.classList.toggle('bg-white', !isSelected);
-        b.classList.toggle('text-slate-700', !isSelected);
-      });
-      applyFiltersAndSort();
-    });
-  });
-
-  priceSelect?.addEventListener('change', applyFiltersAndSort);
-  sortSelect?.addEventListener('change', applyFiltersAndSort);
+  initCatalogPage();
 </script>

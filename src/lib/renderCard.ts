@@ -1,0 +1,171 @@
+import type { CatalogItem, CategoryInfo } from './types';
+import { renderIconSvg } from './icons';
+
+export function escapeHtml(str: string): string {
+  return str
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#39;');
+}
+
+export function getScoreBadgeClasses(score: number): string {
+  if (score >= 85) {
+    return 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950';
+  }
+  if (score >= 80) {
+    return 'bg-blue-600 text-white dark:bg-blue-500 dark:text-white';
+  }
+  if (score >= 70) {
+    return 'bg-amber-500 text-white dark:bg-amber-400 dark:text-zinc-950';
+  }
+  return 'bg-stone-600 text-white dark:bg-zinc-600 dark:text-zinc-100';
+}
+
+export interface RenderCardOptions {
+  base: string;
+  categories: CategoryInfo[];
+  isFav: boolean;
+  isPicked: boolean;
+}
+
+export function renderItemCardHtml(item: CatalogItem, opts: RenderCardOptions): string {
+  const { base, categories, isFav, isPicked } = opts;
+  const cat = categories.find((c) => c.slug === item.category);
+  const targetUrl = item.shortUrl ?? item.affiliateUrl;
+  const detailUrl = `${base}/item/${item.id}/`;
+  const scoreCls = getScoreBadgeClasses(item.score);
+  const visibleTags = item.tags.slice(0, 3);
+  const extraTagCount = item.tags.length - visibleTags.length;
+
+  const mediaHtml = item.imageUrl
+    ? `<img src="${escapeHtml(item.imageUrl)}" alt="${escapeHtml(item.title)}" loading="lazy" class="w-full h-full object-contain p-2.5 transition-transform duration-300 group-hover/media:scale-[1.03]" />`
+    : `<div class="text-center px-4 text-stone-400"><div class="text-3xl mb-1">${escapeHtml(cat?.icon ?? '📦')}</div><p class="text-xs">画像なし</p></div>`;
+
+  const favBtnCls = isFav
+    ? 'bg-rose-500 text-white border-rose-500 shadow-sm'
+    : 'bg-white/95 text-stone-500 border-stone-200 hover:text-rose-500 hover:border-rose-300 dark:bg-zinc-900/90 dark:text-zinc-300 dark:border-zinc-700';
+
+  const pickBtnCls = isPicked
+    ? 'bg-stone-900 text-white border-stone-900 dark:bg-zinc-100 dark:text-zinc-900 dark:border-zinc-100'
+    : 'bg-surface text-ink border-border-strong hover:bg-surface-subtle';
+
+  const tagsHtml =
+    visibleTags.length > 0
+      ? `<div class="flex flex-wrap gap-1.5">
+          ${visibleTags
+            .map(
+              (tag) =>
+                `<button type="button" data-tag-chip="${escapeHtml(tag)}" class="text-[11px] px-2 py-0.5 rounded-full bg-surface-subtle text-ink-muted hover:text-ink hover:bg-border transition-colors cursor-pointer">#${escapeHtml(tag)}</button>`
+            )
+            .join('')}
+          ${
+            extraTagCount > 0
+              ? `<span class="text-[11px] px-1.5 py-0.5 text-ink-subtle">+${extraTagCount}</span>`
+              : ''
+          }
+        </div>`
+      : '';
+
+  return `<article
+  class="item-card group bg-surface rounded-2xl border border-border hover:border-border-strong shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:shadow-md transition-all overflow-hidden flex flex-col"
+  data-id="${escapeHtml(item.id)}"
+  data-category="${escapeHtml(item.category)}"
+  data-price="${item.price}"
+  data-score="${item.score}"
+  data-checked="${escapeHtml(item.priceCheckedAt)}"
+>
+  <div class="item-card-media relative bg-white aspect-[4/3] sm:aspect-[16/10] border-b border-border flex items-center justify-center overflow-hidden">
+    <a href="${escapeHtml(detailUrl)}" class="group/media block w-full h-full" aria-label="${escapeHtml(item.title)}の詳細を見る">
+      ${mediaHtml}
+    </a>
+    <div class="absolute top-2.5 left-2.5 flex items-center gap-1.5 pointer-events-none">
+      <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold tabular-nums shadow-sm ${scoreCls}">
+        ${item.score}<span class="text-[10px] font-semibold opacity-90 ml-0.5">点</span>
+      </span>
+      ${
+        item.freeShipping
+          ? `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-white/95 text-stone-700 border border-stone-200 shadow-xs">${renderIconSvg('truck', 'w-3 h-3')}送料込</span>`
+          : ''
+      }
+    </div>
+    <button
+      type="button"
+      data-fav-btn
+      data-item-id="${escapeHtml(item.id)}"
+      aria-pressed="${isFav ? 'true' : 'false'}"
+      aria-label="${isFav ? 'お気に入りから外す' : 'お気に入りに追加'}"
+      class="absolute top-2.5 right-2.5 w-8 h-8 rounded-full border inline-flex items-center justify-center transition-all cursor-pointer active:scale-90 ${favBtnCls}"
+    >
+      ${renderIconSvg('heart', 'w-4 h-4', isFav)}
+    </button>
+  </div>
+
+  <div class="item-card-body p-4 flex-1 flex flex-col gap-2.5 min-w-0">
+    <div class="flex items-center justify-between gap-2 text-[11px] text-ink-subtle">
+      <span class="inline-flex items-center gap-1 font-medium text-ink-muted truncate">
+        ${escapeHtml(cat?.icon ?? '📦')} ${escapeHtml(cat?.name ?? item.category)}
+      </span>
+      <span class="shrink-0 tabular-nums">${escapeHtml(item.priceCheckedAt)}</span>
+    </div>
+
+    <h2 class="font-bold text-ink text-[15px] leading-snug">
+      <a href="${escapeHtml(detailUrl)}" class="line-clamp-2 hover:text-brand-text transition-colors">
+        ${escapeHtml(item.title)}
+      </a>
+    </h2>
+
+    <div class="flex items-baseline gap-2 flex-wrap">
+      <span class="text-xl sm:text-2xl font-extrabold text-brand-text tabular-nums tracking-tight">
+        ¥${item.price.toLocaleString('ja-JP')}
+      </span>
+      <span class="text-[11px] font-semibold text-ink-muted bg-surface-subtle px-2 py-0.5 rounded-md border border-border">
+        ${escapeHtml(item.unitPrice)}
+      </span>
+    </div>
+
+    <p class="text-xs text-ink-muted leading-relaxed line-clamp-2">
+      ${escapeHtml(item.verdict)}
+    </p>
+
+    ${tagsHtml}
+
+    <div class="item-card-actions mt-auto pt-3 border-t border-border space-y-2">
+      <p class="item-card-shop text-[11px] text-ink-subtle truncate flex items-center gap-1">
+        ${renderIconSvg('store', 'w-3 h-3 shrink-0')}
+        <span class="truncate">${escapeHtml(item.shopName)}</span>
+      </p>
+
+      <div class="item-card-buttons flex items-center gap-2">
+        <button
+          type="button"
+          data-pick-btn
+          data-id="${escapeHtml(item.id)}"
+          data-shop-id="${escapeHtml(item.shopId)}"
+          data-shop-name="${escapeHtml(item.shopName)}"
+          data-price="${item.price}"
+          data-title="${escapeHtml(item.title)}"
+          data-target-url="${escapeHtml(targetUrl)}"
+          data-image-url="${escapeHtml(item.imageUrl ?? '')}"
+          aria-pressed="${isPicked ? 'true' : 'false'}"
+          class="flex-1 inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl border text-xs font-bold transition-all cursor-pointer active:scale-[0.98] ${pickBtnCls}"
+        >
+          ${renderIconSvg(isPicked ? 'check' : 'plus', 'w-3.5 h-3.5')}
+          <span>${isPicked ? '候補に追加済' : '候補に追加'}</span>
+        </button>
+
+        <a
+          href="${escapeHtml(targetUrl)}"
+          target="_blank"
+          rel="nofollow sponsored noopener"
+          class="flex-1 inline-flex items-center justify-center gap-1 px-3 py-2 rounded-xl bg-brand hover:bg-brand-hover text-white text-xs font-bold transition-colors active:scale-[0.98]"
+        >
+          <span>楽天で見る</span>
+          ${renderIconSvg('external-link', 'w-3.5 h-3.5 opacity-90')}
+        </a>
+      </div>
+    </div>
+  </div>
+</article>`;
+}

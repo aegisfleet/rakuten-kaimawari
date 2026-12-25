@@ -1,0 +1,320 @@
+---
+import Icon from './Icon.astro';
+import type { CategoryInfo } from '../lib/types';
+
+interface Props {
+  categories: CategoryInfo[];
+  categoryCounts: Record<string, number>;
+  totalCount: number;
+  popularTags: string[];
+  scopedCategory?: string;
+}
+
+const {
+  categories,
+  categoryCounts,
+  totalCount,
+  popularTags,
+  scopedCategory,
+} = Astro.props;
+---
+
+<section
+  id="catalog-controls"
+  class="mb-5 space-y-3"
+  data-scoped-category={scopedCategory ?? ''}
+>
+  <!-- Search & quick actions row -->
+  <div id="search" class="flex items-center gap-2">
+    <div class="relative flex-1 min-w-0">
+      <span class="absolute left-3.5 top-1/2 -translate-y-1/2 text-ink-subtle pointer-events-none">
+        <Icon name="search" class="w-4 h-4" />
+      </span>
+      <input
+        id="catalog-search"
+        type="search"
+        inputmode="search"
+        autocomplete="off"
+        placeholder="商品名・ショップ・タグで検索（例：うどん、1000円、訳あり）"
+        class="w-full h-11 pl-10 pr-9 rounded-xl bg-surface border border-border-strong text-sm text-ink placeholder:text-ink-subtle shadow-[0_1px_2px_rgba(0,0,0,0.03)] focus:border-brand focus:outline-none transition-colors"
+      />
+      <button
+        type="button"
+        id="search-clear-btn"
+        aria-label="検索をクリア"
+        class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-7 h-7 rounded-full items-center justify-center text-ink-subtle hover:text-ink hover:bg-surface-subtle cursor-pointer"
+      >
+        <Icon name="x" class="w-3.5 h-3.5" />
+      </button>
+    </div>
+
+    <button
+      type="button"
+      id="mobile-filter-open-btn"
+      aria-controls="filter-sheet"
+      aria-expanded="false"
+      class="md:hidden h-11 px-3.5 rounded-xl bg-surface border border-border-strong text-ink text-xs font-bold inline-flex items-center gap-1.5 shrink-0 shadow-[0_1px_2px_rgba(0,0,0,0.03)] active:scale-[0.98] cursor-pointer"
+    >
+      <Icon name="sliders" class="w-4 h-4" />
+      <span>絞込</span>
+      <span
+        id="mobile-filter-badge"
+        class="hidden min-w-[1.125rem] h-[1.125rem] px-1 rounded-full bg-brand text-white text-[10px] font-bold items-center justify-center tabular-nums"
+      >
+        0
+      </span>
+    </button>
+  </div>
+
+  <!-- Horizontal category strip (hidden on single-category page) -->
+  {!scopedCategory && (
+    <div
+      id="category-filters"
+      role="tablist"
+      aria-label="カテゴリで絞り込み"
+      class="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5 -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap"
+    >
+      <button
+        type="button"
+        data-filter-category="all"
+        class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-bold bg-stone-900 text-white dark:bg-zinc-100 dark:text-zinc-900 border border-stone-900 dark:border-zinc-100 transition-colors cursor-pointer"
+      >
+        すべて <span class="opacity-75 tabular-nums ml-0.5">{totalCount}</span>
+      </button>
+      {categories.map((cat) => {
+        const count = categoryCounts[cat.slug] ?? 0;
+        return (
+          <button
+            type="button"
+            data-filter-category={cat.slug}
+            class="cat-btn shrink-0 px-3.5 py-1.5 rounded-full text-xs font-semibold bg-surface border border-border text-ink-muted hover:text-ink hover:border-border-strong transition-colors cursor-pointer"
+          >
+            {cat.icon} {cat.name} <span class="opacity-70 tabular-nums ml-0.5">{count}</span>
+          </button>
+        );
+      })}
+    </div>
+  )}
+
+  <!-- Desktop filter toolbar -->
+  <div class="hidden md:flex flex-wrap items-center justify-between gap-2.5 bg-surface p-2.5 rounded-xl border border-border">
+    <div class="flex flex-wrap items-center gap-2 text-xs">
+      <select
+        id="price-filter"
+        aria-label="価格帯"
+        class="h-8 border border-border-strong rounded-lg px-2.5 bg-surface text-ink font-medium cursor-pointer"
+      >
+        <option value="all">価格帯: すべて</option>
+        <option value="1000">1,000円ポッキリ</option>
+        <option value="1001-1500">1,001〜1,500円</option>
+        <option value="1501-2000">1,501〜2,000円</option>
+        <option value="2001+">2,001円〜</option>
+      </select>
+
+      <select
+        id="score-filter"
+        aria-label="最低スコア"
+        class="h-8 border border-border-strong rounded-lg px-2.5 bg-surface text-ink font-medium cursor-pointer"
+      >
+        <option value="0">スコア: すべて</option>
+        <option value="75">75点以上</option>
+        <option value="80">80点以上</option>
+        <option value="85">85点以上（厳選）</option>
+      </select>
+
+      <button
+        type="button"
+        id="shipping-toggle-btn"
+        aria-pressed="false"
+        class="h-8 px-2.5 rounded-lg border border-border-strong bg-surface text-ink-muted hover:text-ink font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+      >
+        <Icon name="truck" class="w-3.5 h-3.5" />
+        <span>送料無料</span>
+      </button>
+
+      <button
+        type="button"
+        id="favonly-toggle-btn"
+        aria-pressed="false"
+        class="h-8 px-2.5 rounded-lg border border-border-strong bg-surface text-ink-muted hover:text-ink font-semibold inline-flex items-center gap-1 transition-colors cursor-pointer"
+      >
+        <Icon name="heart" class="w-3.5 h-3.5" />
+        <span>お気に入りのみ</span>
+      </button>
+    </div>
+
+    <div class="flex items-center gap-2 text-xs">
+      <select
+        id="sort-select"
+        aria-label="並び替え"
+        class="h-8 border border-border-strong rounded-lg px-2.5 bg-surface text-ink font-medium cursor-pointer"
+      >
+        <option value="score-desc">総合スコア順</option>
+        <option value="price-asc">価格が安い順</option>
+        <option value="cost-desc">単価コスパ順</option>
+        <option value="efficiency-desc">買いまわり効率順</option>
+        <option value="checked-desc">確認日が新しい順</option>
+      </select>
+
+      <div class="inline-flex rounded-lg border border-border-strong overflow-hidden bg-surface-subtle p-0.5">
+        <button
+          type="button"
+          data-view-btn="grid"
+          aria-label="グリッド表示"
+          aria-pressed="true"
+          class="w-7 h-7 rounded-md inline-flex items-center justify-center bg-surface text-ink shadow-xs cursor-pointer"
+        >
+          <Icon name="layout-grid" class="w-3.5 h-3.5" />
+        </button>
+        <button
+          type="button"
+          data-view-btn="list"
+          aria-label="リスト表示"
+          aria-pressed="false"
+          class="w-7 h-7 rounded-md inline-flex items-center justify-center text-ink-muted hover:text-ink cursor-pointer"
+        >
+          <Icon name="list" class="w-3.5 h-3.5" />
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Result count + active filter chips + mobile sort -->
+  <div class="flex flex-wrap items-center justify-between gap-2 text-xs min-h-[1.75rem]">
+    <div class="flex flex-wrap items-center gap-1.5 min-w-0">
+      <span id="results-count" class="font-bold text-ink tabular-nums mr-1">
+        {totalCount}件
+      </span>
+      <div id="active-filter-chips" class="flex flex-wrap items-center gap-1.5"></div>
+    </div>
+
+    <div class="md:hidden flex items-center gap-1.5 shrink-0">
+      <select
+        id="mobile-sort-select"
+        aria-label="並び替え"
+        class="h-8 border border-border-strong rounded-lg px-2 bg-surface text-ink text-xs font-medium cursor-pointer"
+      >
+        <option value="score-desc">スコア順</option>
+        <option value="price-asc">安い順</option>
+        <option value="cost-desc">コスパ順</option>
+        <option value="efficiency-desc">効率順</option>
+        <option value="checked-desc">新着順</option>
+      </select>
+      <button
+        type="button"
+        id="mobile-view-toggle-btn"
+        aria-label="表示切替"
+        class="w-8 h-8 rounded-lg border border-border-strong bg-surface text-ink inline-flex items-center justify-center cursor-pointer"
+      >
+        <span data-mobile-view-icon="grid"><Icon name="list" class="w-4 h-4" /></span>
+        <span data-mobile-view-icon="list" class="hidden"><Icon name="layout-grid" class="w-4 h-4" /></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile filter bottom sheet -->
+  <div
+    id="filter-sheet-backdrop"
+    class="md:hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-[1px] opacity-0 pointer-events-none sheet-backdrop"
+    aria-hidden="true"
+  ></div>
+  <div
+    id="filter-sheet"
+    role="dialog"
+    aria-modal="true"
+    aria-label="絞り込み条件"
+    class="md:hidden fixed inset-x-0 bottom-0 z-50 translate-y-full sheet-panel pointer-events-none"
+  >
+    <div class="bg-surface border-t border-border rounded-t-2xl shadow-2xl max-h-[82vh] flex flex-col pointer-events-auto">
+      <div class="px-4 py-3 border-b border-border flex items-center justify-between">
+        <h2 class="text-sm font-extrabold text-ink inline-flex items-center gap-1.5">
+          <Icon name="sliders" class="w-4 h-4" />
+          絞り込み条件
+        </h2>
+        <button
+          type="button"
+          id="filter-sheet-close-btn"
+          aria-label="閉じる"
+          class="w-8 h-8 rounded-full inline-flex items-center justify-center text-ink-muted hover:bg-surface-subtle cursor-pointer"
+        >
+          <Icon name="x" class="w-4 h-4" />
+        </button>
+      </div>
+
+      <div class="p-4 overflow-y-auto space-y-5 text-sm">
+        <div>
+          <p class="text-xs font-bold text-ink-muted mb-2">価格帯</p>
+          <div class="grid grid-cols-2 gap-2" id="sheet-price-options">
+            <button type="button" data-sheet-price="all" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">すべて</button>
+            <button type="button" data-sheet-price="1000" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">1,000円ポッキリ</button>
+            <button type="button" data-sheet-price="1001-1500" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">1,001〜1,500円</button>
+            <button type="button" data-sheet-price="1501-2000" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">1,501〜2,000円</button>
+            <button type="button" data-sheet-price="2001+" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">2,001円〜</button>
+          </div>
+        </div>
+
+        <div>
+          <p class="text-xs font-bold text-ink-muted mb-2">お買い得スコア</p>
+          <div class="grid grid-cols-2 gap-2" id="sheet-score-options">
+            <button type="button" data-sheet-score="0" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">指定なし</button>
+            <button type="button" data-sheet-score="75" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">75点以上</button>
+            <button type="button" data-sheet-score="80" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">80点以上</button>
+            <button type="button" data-sheet-score="85" class="px-3 py-2 rounded-xl border text-xs font-semibold cursor-pointer">85点以上（厳選）</button>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <p class="text-xs font-bold text-ink-muted">こだわり条件</p>
+          <label class="flex items-center justify-between p-3 rounded-xl border border-border bg-surface-subtle/50 cursor-pointer">
+            <span class="text-xs font-semibold text-ink inline-flex items-center gap-2">
+              <Icon name="truck" class="w-4 h-4 text-ink-muted" />
+              送料無料のみ
+            </span>
+            <input type="checkbox" id="sheet-shipping-cb" class="w-4 h-4 accent-[#bf0000]" />
+          </label>
+          <label class="flex items-center justify-between p-3 rounded-xl border border-border bg-surface-subtle/50 cursor-pointer">
+            <span class="text-xs font-semibold text-ink inline-flex items-center gap-2">
+              <Icon name="heart" class="w-4 h-4 text-rose-500" />
+              お気に入りのみ表示
+            </span>
+            <input type="checkbox" id="sheet-favonly-cb" class="w-4 h-4 accent-rose-500" />
+          </label>
+        </div>
+
+        {popularTags.length > 0 && (
+          <div>
+            <p class="text-xs font-bold text-ink-muted mb-2">よく使われるタグ</p>
+            <div class="flex flex-wrap gap-1.5" id="sheet-tag-options">
+              {popularTags.map((tag) => (
+                <button
+                  type="button"
+                  data-sheet-tag={tag}
+                  class="px-2.5 py-1.5 rounded-full border text-xs font-medium cursor-pointer"
+                >
+                  #{tag}
+                </button>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      <div class="p-3 border-t border-border bg-surface-subtle/60 flex items-center gap-2.5">
+        <button
+          type="button"
+          id="sheet-reset-btn"
+          class="px-4 py-2.5 rounded-xl border border-border-strong bg-surface text-xs font-bold text-ink-muted cursor-pointer"
+        >
+          リセット
+        </button>
+        <button
+          type="button"
+          id="sheet-apply-btn"
+          class="flex-1 px-4 py-2.5 rounded-xl bg-brand text-white text-xs font-extrabold cursor-pointer"
+        >
+          結果を見る（<span id="sheet-match-count" class="tabular-nums">{totalCount}</span>件）
+        </button>
+      </div>
+    </div>
+  </div>
+</section>

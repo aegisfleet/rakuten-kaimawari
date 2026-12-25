@@ -1,5 +1,7 @@
 ---
+import { ClientRouter } from 'astro:transitions';
 import '../styles/global.css';
+import Icon from '../components/Icon.astro';
 import categories from '../data/categories.json';
 
 interface Props {
@@ -13,6 +15,9 @@ const {
 } = Astro.props;
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const pathname = Astro.url.pathname;
+const isFavPage = pathname.includes('/favorites');
+const isHome = pathname === `${base}/` || pathname === `${base}` || pathname === '/';
 ---
 
 <!doctype html>
@@ -23,61 +28,246 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
     <title>{title}</title>
     <meta name="description" content={description} />
     <link rel="icon" type="image/webp" href={`${base}/pochi-shopping.webp`} />
+    <ClientRouter />
+    <script is:inline>
+      (function () {
+        var KEY = 'rakuten-kaimawari-theme-v1';
+        function applyTheme() {
+          var mode = 'system';
+          try {
+            var saved = localStorage.getItem(KEY);
+            if (saved === 'light' || saved === 'dark' || saved === 'system') {
+              mode = saved;
+            }
+          } catch (e) {}
+          var isDark =
+            mode === 'dark' ||
+            (mode === 'system' &&
+              window.matchMedia('(prefers-color-scheme: dark)').matches);
+          document.documentElement.classList.toggle('dark', isDark);
+          document.documentElement.dataset.theme = mode;
+        }
+        applyTheme();
+        document.addEventListener('astro:after-swap', applyTheme);
+        if (!window.__rkThemeMediaBound) {
+          window.__rkThemeMediaBound = true;
+          window
+            .matchMedia('(prefers-color-scheme: dark)')
+            .addEventListener('change', function () {
+              applyTheme();
+            });
+        }
+      })();
+    </script>
   </head>
-  <body class="min-h-screen flex flex-col pb-24">
-    <div class="bg-slate-900 text-slate-200 text-xs py-1.5 px-4 text-center">
-      <span>※本ページはプロモーション（楽天アフィリエイト）が含まれています。掲載価格・在庫は確認時点の情報です。</span>
+  <body class="min-h-screen flex flex-col pb-24 bg-canvas text-ink" data-base={base}>
+    <div class="bg-stone-900 dark:bg-zinc-950 text-stone-200 dark:text-zinc-300 text-[11px] py-1.5 px-4 text-center border-b border-stone-800 dark:border-zinc-800/80">
+      <span>※本ページはプロモーション（楽天アフィリエイト）を含みます。掲載価格・在庫・倍率は確認時点の情報です。</span>
     </div>
 
-    <header class="bg-white border-b border-slate-200 sticky top-0 z-30">
-      <div class="max-w-5xl mx-auto px-4 py-2.5 flex items-center justify-between gap-4">
-        <a href={`${base}/`} class="flex items-center gap-3 group">
+    <header class="bg-surface/90 backdrop-blur-md border-b border-border sticky top-0 z-30">
+      <div class="max-w-6xl mx-auto px-4 h-14 sm:h-16 flex items-center justify-between gap-2 sm:gap-4">
+        <a href={`${base}/`} class="flex items-center gap-2.5 group min-w-0 shrink-0">
           <img
             src={`${base}/pochi-shopping.webp`}
             alt="ポちのお買い物マスコット"
-            width="42"
-            height="42"
-            class="w-10 h-10 object-contain shrink-0"
+            width="40"
+            height="40"
+            class="w-9 h-9 sm:w-10 sm:h-10 object-contain shrink-0 rounded-full bg-pochi-soft p-0.5"
           />
-          <div>
-            <p class="font-bold text-slate-900 text-sm sm:text-base leading-tight group-hover:text-[#bf0000] transition-colors">
-              ポちの楽天買いまわりお買い得カタログ
+          <div class="min-w-0">
+            <p class="font-extrabold text-ink text-sm sm:text-base leading-tight group-hover:text-brand-text transition-colors truncate">
+              <span class="sm:hidden">ポちの買いまわり</span>
+              <span class="hidden sm:inline">ポちの楽天買いまわりカタログ</span>
             </p>
-            <p class="text-[11px] text-slate-500">1,000〜2,000円帯を実質単価＆独自スコアで厳選</p>
+            <p class="hidden sm:block text-[11px] text-ink-subtle leading-tight">
+              1,000〜2,000円帯を実質単価＆5軸スコアで厳選
+            </p>
           </div>
         </a>
-        <nav class="hidden md:flex items-center gap-1.5 text-xs">
+
+        <nav
+          aria-label="カテゴリナビゲーション"
+          class="hidden lg:flex items-center gap-1 text-xs overflow-x-auto no-scrollbar"
+        >
           <a
             href={`${base}/`}
-            class="px-2.5 py-1.5 rounded-full text-slate-600 hover:bg-slate-100 font-medium"
+            class={`px-2.5 py-1.5 rounded-full font-semibold whitespace-nowrap transition-colors ${
+              isHome
+                ? 'bg-surface-subtle text-ink'
+                : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
+            }`}
           >
             すべて
           </a>
-          {categories.slice(0, 5).map((cat) => (
-            <a
-              href={`${base}/category/${cat.slug}/`}
-              class="px-2.5 py-1.5 rounded-full text-slate-600 hover:bg-slate-100 font-medium"
-            >
-              {cat.icon} {cat.name}
-            </a>
-          ))}
+          {categories.slice(0, 6).map((cat) => {
+            const active = pathname.includes(`/category/${cat.slug}`);
+            const shortName: Record<string, string> = {
+              sweets: 'スイーツ',
+              food: '食品',
+              drink: 'ドリンク',
+              daily: '日用品',
+              beauty: '美容',
+              digital: '楽券',
+            };
+            return (
+              <a
+                href={`${base}/category/${cat.slug}/`}
+                class={`px-2.5 py-1.5 rounded-full font-medium whitespace-nowrap transition-colors ${
+                  active
+                    ? 'bg-surface-subtle text-ink font-semibold'
+                    : 'text-ink-muted hover:text-ink hover:bg-surface-subtle'
+                }`}
+              >
+                {cat.icon} {shortName[cat.slug] ?? cat.name}
+              </a>
+            );
+          })}
         </nav>
+
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="header-search-btn"
+            aria-label="商品を検索"
+            title="商品を検索"
+            class="w-9 h-9 rounded-full inline-flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface-subtle transition-colors cursor-pointer"
+          >
+            <Icon name="search" class="w-4.5 h-4.5" />
+          </button>
+
+          <a
+            href={`${base}/favorites/`}
+            aria-label="お気に入り一覧"
+            title="お気に入り一覧"
+            class={`relative h-9 px-2.5 sm:px-3 rounded-full inline-flex items-center gap-1.5 text-xs font-semibold border transition-colors ${
+              isFavPage
+                ? 'bg-rose-500 text-white border-rose-500'
+                : 'bg-surface text-ink-muted border-border hover:text-ink hover:border-border-strong'
+            }`}
+          >
+            <Icon name="heart" class="w-4 h-4" filled={isFavPage} />
+            <span class="hidden sm:inline">お気に入り</span>
+            <span
+              id="header-fav-count"
+              class={`min-w-[1.125rem] h-[1.125rem] px-1 rounded-full text-[10px] font-bold inline-flex items-center justify-center tabular-nums ${
+                isFavPage
+                  ? 'bg-white/25 text-white'
+                  : 'bg-rose-500 text-white hidden'
+              }`}
+            >
+              0
+            </span>
+          </a>
+
+          <button
+            type="button"
+            id="theme-toggle-btn"
+            aria-label="テーマ切替（システム連動）"
+            title="テーマ切替"
+            class="w-9 h-9 rounded-full inline-flex items-center justify-center text-ink-muted hover:text-ink bg-surface border border-border hover:border-border-strong transition-colors cursor-pointer"
+          >
+            <span data-theme-icon="system" class="inline-flex"><Icon name="monitor" class="w-4 h-4" /></span>
+            <span data-theme-icon="light" class="hidden"><Icon name="sun" class="w-4 h-4" /></span>
+            <span data-theme-icon="dark" class="hidden"><Icon name="moon" class="w-4 h-4" /></span>
+          </button>
+        </div>
       </div>
     </header>
 
-    <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 py-5 sm:py-6">
       <slot />
     </main>
 
-    <footer class="bg-white border-t border-slate-200 mt-12">
-      <div class="max-w-5xl mx-auto px-4 py-6 text-xs text-slate-500 space-y-2">
-        <p>
-          当サイト「ポちの楽天買いまわりお買い得カタログ」は楽天アフィリエイトプログラムに参加しています。商品価格・送料・ポイント倍率は変動する可能性があるため、ご購入前に必ず楽天市場の商品ページで最新情報をご確認ください。
+    <footer class="bg-surface border-t border-border mt-10">
+      <div class="max-w-6xl mx-auto px-4 py-6 text-xs text-ink-muted space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <p class="font-bold text-ink text-sm">ポちの楽天買いまわりお買い得カタログ</p>
+          <a href={`${base}/favorites/`} class="hover:text-brand-text underline underline-offset-2">
+            お気に入り一覧を見る
+          </a>
+        </div>
+        <p class="leading-relaxed">
+          当サイトは楽天アフィリエイトプログラムに参加しています。商品価格・送料・ポイント倍率は変動する可能性があるため、ご購入前に必ず楽天市場の商品ページで最新情報をご確認ください。
         </p>
-        <p>
-          ショップ買いまわりは1ショップあたり税込1,000円以上の購入が対象です（同一ショップでの複数購入は1店舗カウント）。
+        <p class="leading-relaxed text-ink-subtle">
+          ショップ買いまわりは1ショップあたり税込1,000円以上の購入が対象です（同一ショップでの複数購入は1店舗カウント）。お気に入りと買いまわり候補はお使いのブラウザに保存されます。
         </p>
       </div>
     </footer>
+
+    <script>
+      import { cycleThemeMode, getSavedTheme, type ThemeMode } from '../lib/theme';
+      import { favoritesStore, initStoresFromStorage } from '../stores/userState';
+      import { bindGlobalActionDelegation, syncActionButtons } from '../lib/buttonSync';
+
+      const THEME_LABELS: Record<ThemeMode, string> = {
+        system: 'テーマ: システム連動（クリックでライト）',
+        light: 'テーマ: ライト（クリックでダーク）',
+        dark: 'テーマ: ダーク（クリックでシステム連動）',
+      };
+
+      function updateThemeButton() {
+        const btn = document.getElementById('theme-toggle-btn');
+        if (!btn) return;
+        const mode = getSavedTheme();
+        btn.setAttribute('aria-label', THEME_LABELS[mode]);
+        btn.setAttribute('title', THEME_LABELS[mode]);
+        btn.querySelectorAll<HTMLElement>('[data-theme-icon]').forEach((el) => {
+          const isMatch = el.dataset.themeIcon === mode;
+          el.classList.toggle('hidden', !isMatch);
+          el.classList.toggle('inline-flex', isMatch);
+        });
+      }
+
+      function updateHeaderFavBadge() {
+        const badge = document.getElementById('header-fav-count');
+        if (!badge) return;
+        const count = Object.keys(favoritesStore.get()).length;
+        badge.textContent = String(count);
+        badge.classList.toggle('hidden', count === 0);
+        badge.classList.toggle('inline-flex', count > 0);
+      }
+
+      function setupShell() {
+        initStoresFromStorage();
+        bindGlobalActionDelegation();
+        syncActionButtons(document);
+        updateThemeButton();
+        updateHeaderFavBadge();
+
+        const themeBtn = document.getElementById('theme-toggle-btn');
+        if (themeBtn && !themeBtn.dataset.bound) {
+          themeBtn.dataset.bound = '1';
+          themeBtn.addEventListener('click', () => {
+            cycleThemeMode();
+            updateThemeButton();
+          });
+        }
+
+        const searchBtn = document.getElementById('header-search-btn');
+        if (searchBtn && !searchBtn.dataset.bound) {
+          searchBtn.dataset.bound = '1';
+          searchBtn.addEventListener('click', () => {
+            const input = document.getElementById('catalog-search') as HTMLInputElement | null;
+            if (input) {
+              input.scrollIntoView({ behavior: 'smooth', block: 'center' });
+              setTimeout(() => input.focus(), 180);
+            } else {
+              const base = document.body.dataset.base ?? '';
+              window.location.href = `${base}/#search`;
+            }
+          });
+        }
+      }
+
+      if (!(window as unknown as { __rkShellBound?: boolean }).__rkShellBound) {
+        (window as unknown as { __rkShellBound?: boolean }).__rkShellBound = true;
+        favoritesStore.subscribe(() => updateHeaderFavBadge());
+        document.addEventListener('astro:page-load', setupShell);
+        window.addEventListener('themechange', updateThemeButton);
+      }
+      setupShell();
+    </script>
   </body>
 </html>

@@ -1,122 +1,325 @@
-<div
-  id="shop-counter-bar"
-  class="fixed bottom-0 inset-x-0 z-40 bg-slate-900/95 backdrop-blur text-white border-t border-slate-700 shadow-lg"
->
-  <div class="max-w-5xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-    <div class="flex items-center gap-4 text-sm">
-      <div>
-        <span class="text-slate-400 text-xs block">買いまわり店舗数</span>
-        <span class="font-extrabold text-lg">
-          <span id="counter-shops">0</span>
-          <span class="text-xs font-normal text-slate-300"> / 10店舗</span>
-        </span>
-      </div>
-      <div class="h-7 w-px bg-slate-700"></div>
-      <div>
-        <span class="text-slate-400 text-xs block">合計金額（選択 <span id="counter-items">0</span>件）</span>
-        <span class="font-bold text-base">¥<span id="counter-total">0</span></span>
-      </div>
-      <span
-        id="counter-dup-warning"
-        class="hidden text-xs bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2.5 py-1 rounded-full"
-      >
-        同一ショップの重複あり
-      </span>
-    </div>
+---
+import Icon from './Icon.astro';
+---
 
-    <button
-      id="counter-clear-btn"
-      type="button"
-      class="text-xs px-3 py-1.5 rounded-lg border border-slate-600 text-slate-200 hover:bg-slate-800 transition-colors cursor-pointer"
-    >
-      選択をクリア
-    </button>
+<div id="shop-counter-wrapper" transition:persist="shop-counter">
+  <!-- Backdrop for mobile drawer -->
+  <div
+    id="counter-drawer-backdrop"
+    class="fixed inset-0 z-40 bg-black/45 backdrop-blur-[1px] opacity-0 pointer-events-none sheet-backdrop"
+    aria-hidden="true"
+  ></div>
+
+  <!-- Slide-up selected picks drawer -->
+  <aside
+    id="counter-drawer"
+    role="dialog"
+    aria-modal="false"
+    aria-label="買いまわり候補リスト"
+    class="fixed inset-x-0 bottom-0 z-50 translate-y-full sheet-panel pointer-events-none"
+  >
+    <div class="max-w-3xl mx-auto bg-surface border border-border rounded-t-2xl shadow-2xl overflow-hidden flex flex-col max-h-[75vh] pointer-events-auto">
+      <div class="px-4 py-3 border-b border-border flex items-center justify-between gap-3 bg-surface-subtle/60">
+        <div class="flex items-center gap-2 min-w-0">
+          <Icon name="shopping-bag" class="w-4 h-4 text-brand-text shrink-0" />
+          <h2 class="font-bold text-sm text-ink truncate">
+            買いまわり候補リスト
+          </h2>
+          <span
+            id="drawer-count-pill"
+            class="text-[11px] font-bold px-2 py-0.5 rounded-full bg-surface border border-border text-ink-muted tabular-nums"
+          >
+            0店舗 / 0件
+          </span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button
+            type="button"
+            id="drawer-clear-btn"
+            class="inline-flex items-center gap-1 text-xs font-semibold px-2.5 py-1.5 rounded-lg text-ink-muted hover:text-rose-600 dark:hover:text-rose-400 hover:bg-surface transition-colors cursor-pointer"
+          >
+            <Icon name="trash" class="w-3.5 h-3.5" />
+            <span>全クリア</span>
+          </button>
+          <button
+            type="button"
+            id="drawer-close-btn"
+            aria-label="候補リストを閉じる"
+            class="w-8 h-8 rounded-full inline-flex items-center justify-center text-ink-muted hover:text-ink hover:bg-surface transition-colors cursor-pointer"
+          >
+            <Icon name="x" class="w-4 h-4" />
+          </button>
+        </div>
+      </div>
+
+      <div
+        id="drawer-dup-banner"
+        class="hidden px-4 py-2 bg-amber-50 dark:bg-amber-500/15 border-b border-amber-200 dark:border-amber-400/30 text-xs text-amber-800 dark:text-amber-200 items-center gap-2"
+      >
+        <Icon name="alert-triangle" class="w-4 h-4 shrink-0" />
+        <span>同一ショップの商品が複数含まれています。買いまわりは<strong>1ショップにつき1店舗カウント</strong>となります。</span>
+      </div>
+
+      <div id="drawer-items-list" class="overflow-y-auto divide-y divide-border p-2 space-y-1 flex-1"></div>
+
+      <div class="px-4 py-3 border-t border-border bg-surface-subtle/60 flex items-center justify-between gap-4">
+        <div class="text-xs text-ink-muted">
+          合計金額（<span id="drawer-total-items" class="tabular-nums">0</span>件）
+        </div>
+        <div class="text-lg font-extrabold text-brand-text tabular-nums">
+          ¥<span id="drawer-total-price">0</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Fixed bottom bar -->
+  <div
+    id="shop-counter-bar"
+    class="fixed bottom-0 inset-x-0 z-40 bg-stone-900/95 dark:bg-zinc-950/95 backdrop-blur-md text-white border-t border-stone-700/80 dark:border-zinc-800 shadow-[0_-4px_20px_rgba(0,0,0,0.12)]"
+  >
+    <div class="max-w-6xl mx-auto px-3 sm:px-4 py-2.5 flex items-center justify-between gap-3">
+      <button
+        type="button"
+        id="counter-toggle-btn"
+        aria-expanded="false"
+        aria-controls="counter-drawer"
+        class="flex-1 min-w-0 flex items-center gap-3 sm:gap-5 text-left cursor-pointer group"
+      >
+        <div class="min-w-[6.5rem]">
+          <div class="flex items-baseline gap-1">
+            <span class="font-extrabold text-lg leading-none tabular-nums" id="counter-shops">0</span>
+            <span class="text-[11px] text-stone-300 font-medium">/ 10店舗</span>
+          </div>
+          <div class="mt-1.5 w-24 h-1.5 bg-stone-700 rounded-full overflow-hidden">
+            <div
+              id="counter-progress-fill"
+              class="h-full bg-amber-400 transition-all duration-300 rounded-full"
+              style="width: 0%"
+            ></div>
+          </div>
+        </div>
+
+        <div class="h-8 w-px bg-stone-700 shrink-0"></div>
+
+        <div class="min-w-0">
+          <span class="text-stone-400 text-[10px] block leading-tight">
+            合計（<span id="counter-items" class="tabular-nums">0</span>件）
+          </span>
+          <span class="font-extrabold text-sm sm:text-base tabular-nums leading-tight">
+            ¥<span id="counter-total">0</span>
+          </span>
+        </div>
+
+        <span
+          id="counter-dup-warning"
+          class="hidden shrink-0 items-center gap-1 text-[10px] sm:text-xs bg-amber-500/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded-full font-semibold"
+        >
+          <Icon name="alert-triangle" class="w-3 h-3" />
+          <span class="hidden sm:inline">重複ショップあり</span>
+          <span class="sm:hidden">重複</span>
+        </span>
+      </button>
+
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button
+          type="button"
+          id="counter-open-label"
+          class="text-xs font-bold px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/20 text-white inline-flex items-center gap-1 transition-colors cursor-pointer"
+        >
+          <span class="hidden sm:inline">候補一覧</span>
+          <span class="sm:hidden">一覧</span>
+          <span id="counter-chevron" class="inline-flex transition-transform duration-200">
+            <Icon name="chevron-up" class="w-3.5 h-3.5" />
+          </span>
+        </button>
+      </div>
+    </div>
   </div>
 </div>
 
 <script>
-  const STORAGE_KEY = 'rakuten-kaimawari-picks-v1';
+  import {
+    picksStore,
+    removePick,
+    clearPicks,
+    getStoreStats,
+    initStoresFromStorage,
+  } from '../stores/userState';
+  import { escapeHtml } from '../lib/renderCard';
+  import { renderIconSvg } from '../lib/icons';
 
-  type PickedItem = {
-    id: string;
-    shopId: string;
-    shopName: string;
-    price: number;
-    title: string;
-  };
+  let isOpen = false;
 
-  function loadPicks(): Record<string, PickedItem> {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : {};
-    } catch {
-      return {};
+  function setDrawerOpen(open: boolean) {
+    isOpen = open;
+    const drawer = document.getElementById('counter-drawer');
+    const backdrop = document.getElementById('counter-drawer-backdrop');
+    const toggleBtn = document.getElementById('counter-toggle-btn');
+    const chevron = document.getElementById('counter-chevron');
+
+    if (drawer) {
+      drawer.classList.toggle('translate-y-full', !open);
+      drawer.classList.toggle('translate-y-0', open);
+    }
+    if (backdrop) {
+      backdrop.classList.toggle('opacity-0', !open);
+      backdrop.classList.toggle('pointer-events-none', !open);
+      backdrop.classList.toggle('opacity-100', open);
+    }
+    if (toggleBtn) {
+      toggleBtn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    if (chevron) {
+      chevron.classList.toggle('rotate-180', open);
     }
   }
 
-  function savePicks(picks: Record<string, PickedItem>) {
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(picks));
-    } catch {
-      // ignore storage errors
-    }
-  }
-
-  function renderCounter(picks: Record<string, PickedItem>) {
-    const list = Object.values(picks);
-    const uniqueShops = new Set(list.map((p) => p.shopId));
-    const total = list.reduce((sum, p) => sum + p.price, 0);
+  function renderCounter() {
+    const stats = getStoreStats();
+    const base = document.body.dataset.base ?? '';
 
     const shopsEl = document.getElementById('counter-shops');
     const itemsEl = document.getElementById('counter-items');
     const totalEl = document.getElementById('counter-total');
     const dupEl = document.getElementById('counter-dup-warning');
+    const progressEl = document.getElementById('counter-progress-fill');
 
-    if (shopsEl) shopsEl.textContent = String(uniqueShops.size);
-    if (itemsEl) itemsEl.textContent = String(list.length);
-    if (totalEl) totalEl.textContent = total.toLocaleString('ja-JP');
+    const drawerPill = document.getElementById('drawer-count-pill');
+    const drawerDupBanner = document.getElementById('drawer-dup-banner');
+    const drawerList = document.getElementById('drawer-items-list');
+    const drawerTotalItems = document.getElementById('drawer-total-items');
+    const drawerTotalPrice = document.getElementById('drawer-total-price');
+
+    if (shopsEl) shopsEl.textContent = String(stats.uniqueShops);
+    if (itemsEl) itemsEl.textContent = String(stats.itemCount);
+    if (totalEl) totalEl.textContent = stats.totalPrice.toLocaleString('ja-JP');
     if (dupEl) {
-      dupEl.classList.toggle('hidden', list.length <= uniqueShops.size);
+      dupEl.classList.toggle('hidden', !stats.hasDuplicates);
+      dupEl.classList.toggle('inline-flex', stats.hasDuplicates);
+    }
+
+    if (progressEl) {
+      const pct = Math.min(100, (stats.uniqueShops / 10) * 100);
+      progressEl.style.width = `${pct}%`;
+      progressEl.className = `h-full transition-all duration-300 rounded-full ${
+        stats.uniqueShops >= 10 ? 'bg-emerald-400' : 'bg-amber-400'
+      }`;
+    }
+
+    if (drawerPill) {
+      drawerPill.textContent = `${stats.uniqueShops}店舗 / ${stats.itemCount}件`;
+    }
+    if (drawerDupBanner) {
+      drawerDupBanner.classList.toggle('hidden', !stats.hasDuplicates);
+      drawerDupBanner.classList.toggle('flex', stats.hasDuplicates);
+    }
+    if (drawerTotalItems) {
+      drawerTotalItems.textContent = String(stats.itemCount);
+    }
+    if (drawerTotalPrice) {
+      drawerTotalPrice.textContent = stats.totalPrice.toLocaleString('ja-JP');
+    }
+
+    if (drawerList) {
+      if (stats.picks.length === 0) {
+        drawerList.innerHTML = `<div class="py-8 px-4 text-center text-sm text-ink-muted">
+          <p class="font-semibold text-ink mb-1">まだ候補がありません</p>
+          <p class="text-xs">商品カードの「候補に追加」を押すと、ここに店舗数と合計金額がまとまります。</p>
+        </div>`;
+      } else {
+        drawerList.innerHTML = stats.picks
+          .map((item) => {
+            const isDup = stats.duplicateShopIds.has(item.shopId);
+            const detailUrl = `${base}/item/${item.id}/`;
+            const thumb = item.imageUrl
+              ? `<img src="${escapeHtml(item.imageUrl)}" alt="" class="w-12 h-12 rounded-lg object-contain bg-white border border-border p-0.5 shrink-0" />`
+              : `<div class="w-12 h-12 rounded-lg bg-surface-subtle border border-border flex items-center justify-center shrink-0 text-ink-subtle">${renderIconSvg('shopping-bag', 'w-5 h-5')}</div>`;
+
+            return `<div class="flex items-center gap-3 p-2 rounded-xl ${
+              isDup ? 'bg-amber-50/70 dark:bg-amber-500/10' : 'hover:bg-surface-subtle/60'
+            }">
+              <a href="${escapeHtml(detailUrl)}" class="shrink-0">${thumb}</a>
+              <div class="min-w-0 flex-1">
+                <a href="${escapeHtml(detailUrl)}" class="text-xs font-bold text-ink line-clamp-1 hover:text-brand-text">${escapeHtml(item.title)}</a>
+                <div class="flex items-center gap-2 mt-0.5 text-[11px] text-ink-muted flex-wrap">
+                  <span class="truncate max-w-[11rem]">${escapeHtml(item.shopName)}</span>
+                  ${
+                    isDup
+                      ? `<span class="px-1.5 py-0.2 rounded text-[10px] font-bold bg-amber-200 text-amber-900 dark:bg-amber-400/25 dark:text-amber-200">重複</span>`
+                      : ''
+                  }
+                </div>
+                <div class="text-xs font-extrabold text-brand-text tabular-nums mt-0.5">¥${item.price.toLocaleString('ja-JP')}</div>
+              </div>
+              <div class="flex items-center gap-1 shrink-0">
+                <a
+                  href="${escapeHtml(item.targetUrl)}"
+                  target="_blank"
+                  rel="nofollow sponsored noopener"
+                  aria-label="楽天市場で見る"
+                  class="px-2.5 py-1.5 rounded-lg bg-brand hover:bg-brand-hover text-white text-[11px] font-bold inline-flex items-center gap-1"
+                >
+                  <span>楽天</span>
+                  ${renderIconSvg('external-link', 'w-3 h-3')}
+                </a>
+                <button
+                  type="button"
+                  data-remove-pick="${escapeHtml(item.id)}"
+                  aria-label="候補から削除"
+                  class="w-8 h-8 rounded-lg text-ink-subtle hover:text-rose-600 dark:hover:text-rose-400 hover:bg-surface inline-flex items-center justify-center cursor-pointer"
+                >
+                  ${renderIconSvg('x', 'w-4 h-4')}
+                </button>
+              </div>
+            </div>`;
+          })
+          .join('');
+      }
     }
   }
 
   function initShopCounter() {
-    let picks = loadPicks();
-    const checkboxes = document.querySelectorAll<HTMLInputElement>('.shop-pick-checkbox');
+    initStoresFromStorage();
+    const wrapper = document.getElementById('shop-counter-wrapper');
+    if (!wrapper || wrapper.dataset.bound === '1') {
+      renderCounter();
+      return;
+    }
+    wrapper.dataset.bound = '1';
 
-    checkboxes.forEach((cb) => {
-      const id = cb.dataset.id ?? '';
-      cb.checked = Boolean(picks[id]);
-
-      cb.addEventListener('change', () => {
-        if (!id) return;
-        if (cb.checked) {
-          picks[id] = {
-            id,
-            shopId: cb.dataset.shopId ?? id,
-            shopName: cb.dataset.shopName ?? '',
-            price: Number(cb.dataset.price ?? 0),
-            title: cb.dataset.title ?? '',
-          };
-        } else {
-          delete picks[id];
-        }
-        savePicks(picks);
-        renderCounter(picks);
-      });
+    document.getElementById('counter-toggle-btn')?.addEventListener('click', () => {
+      setDrawerOpen(!isOpen);
+    });
+    document.getElementById('counter-open-label')?.addEventListener('click', () => {
+      setDrawerOpen(!isOpen);
+    });
+    document.getElementById('drawer-close-btn')?.addEventListener('click', () => {
+      setDrawerOpen(false);
+    });
+    document.getElementById('counter-drawer-backdrop')?.addEventListener('click', () => {
+      setDrawerOpen(false);
+    });
+    document.getElementById('drawer-clear-btn')?.addEventListener('click', () => {
+      clearPicks();
+    });
+    document.getElementById('drawer-items-list')?.addEventListener('click', (e) => {
+      const target = e.target as HTMLElement | null;
+      const removeBtn = target?.closest<HTMLButtonElement>('[data-remove-pick]');
+      if (removeBtn?.dataset.removePick) {
+        removePick(removeBtn.dataset.removePick);
+      }
     });
 
-    const clearBtn = document.getElementById('counter-clear-btn');
-    clearBtn?.addEventListener('click', () => {
-      picks = {};
-      savePicks(picks);
-      checkboxes.forEach((cb) => {
-        cb.checked = false;
-      });
-      renderCounter(picks);
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen) setDrawerOpen(false);
+    });
+    document.addEventListener('astro:after-swap', () => {
+      setDrawerOpen(false);
     });
 
-    renderCounter(picks);
+    picksStore.subscribe(() => renderCounter());
+    renderCounter();
   }
 
   initShopCounter();
