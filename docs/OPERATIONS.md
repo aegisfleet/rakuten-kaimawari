@@ -10,7 +10,7 @@
 - **デプロイ**: `main` ブランチへのマージをトリガーに `.github/workflows/deploy.yml` が `npm run build` を実行し、GitHub Pages へ自動デプロイ
 - **主なファイル構成**:
   - `src/content.config.ts`: 商品コレクションの Zod スキーマ定義
-  - `src/data/categories.json`: カテゴリ一覧（`sweets`, `food`, `drink`, `daily`, `beauty`, `gadget`, `digital`, `other`）
+  - `src/data/categories.json`: カテゴリ一覧（`sweets`, `food`, `drink`, `daily`, `beauty`, `fashion`, `gadget`, `digital`, `other`）
   - `src/data/items/*.json`: 商品データ本体（1商品 = 1 JSONファイル）
   - `src/pages/items.json.ts`, `llms.txt.ts`, `llms-full.txt.ts`: 商品データから自動生成されるエンドポイント
 
@@ -52,7 +52,7 @@
 | `title` | string | ○ | 読みやすく整理した商品名（過度な装飾ワードを削る） |
 | `price` | int | ○ | 税込価格（運用基準: `1000`〜`2000`、Zod制約: `1000`〜`5000`） |
 | `freeShipping` | boolean | ○ | 運用基準は `true` |
-| `category` | enum | ○ | `sweets` / `food` / `drink` / `daily` / `beauty` / `gadget`（スマホ周辺機器・充電器・フィルム等） / `digital`（楽券・eギフト専用） / `other` |
+| `category` | enum | ○ | `sweets` / `food` / `drink` / `daily` / `beauty` / `fashion`（靴下・ハンカチ・エコバッグ等の衣類・ファッション小物） / `gadget`（スマホ周辺機器・充電器・フィルム等） / `digital`（楽券・eギフト専用） / `other` |
 | `tags` | string[] | ○ | 検索・絞り込み用タグ（例: `["1000円ポッキリ", "メール便"]`） |
 | `shopId` | string | ○ | `item.rakuten.co.jp/<shopId>/<itemCode>/` の `<shopId>`。全件ユニーク |
 | `shopName` | string | ○ | 楽天市場上のショップ名 |
