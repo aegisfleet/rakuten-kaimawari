@@ -12,6 +12,14 @@ updates:
       - dependency-name: "typescript"
         versions: [">=7.0.0"]
     groups:
+      astro:
+        patterns:
+          - "astro"
+          - "@astrojs/*"
+      tailwindcss:
+        patterns:
+          - "tailwindcss"
+          - "@tailwindcss/*"
       minor-and-patch:
         update-types:
           - "minor"
