@@ -28,6 +28,7 @@ const items = defineCollection({
       'drink',
       'daily',
       'beauty',
+      'fashion',
       'gadget',
       'digital',
       'other',

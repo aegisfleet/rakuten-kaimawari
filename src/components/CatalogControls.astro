@@ -134,6 +134,7 @@ const suggestionTags = popularTags.length > 0 ? popularTags.slice(0, 8) : defaul
       </button>
       {categories.map((cat) => {
         const count = categoryCounts[cat.slug] ?? 0;
+        if (count === 0) return null;
         return (
           <button
             type="button"

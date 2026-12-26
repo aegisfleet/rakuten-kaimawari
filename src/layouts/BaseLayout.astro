@@ -151,7 +151,7 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
           >
             すべて
           </a>
-          {categories.slice(0, 7).map((cat) => {
+          {categories.slice(0, 8).map((cat) => {
             const active = pathname.includes(`/category/${cat.slug}`);
             const shortName: Record<string, string> = {
               sweets: 'スイーツ',
@@ -159,6 +159,7 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
               drink: 'ドリンク',
               daily: '日用品',
               beauty: '美容',
+              fashion: '衣類',
               gadget: 'ガジェット',
               digital: '楽券',
             };

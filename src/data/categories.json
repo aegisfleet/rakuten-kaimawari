@@ -25,6 +25,11 @@
     "icon": "✨"
   },
   {
+    "slug": "fashion",
+    "name": "衣類・ファッション小物",
+    "icon": "👕"
+  },
+  {
     "slug": "gadget",
     "name": "スマホ・ガジェット",
     "icon": "📱"
