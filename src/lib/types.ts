@@ -4,6 +4,7 @@ export type CategorySlug =
   | 'drink'
   | 'daily'
   | 'beauty'
+  | 'gadget'
   | 'digital'
   | 'other';
 

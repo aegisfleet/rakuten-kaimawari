@@ -1,9 +1,42 @@
 [
-  { "slug": "sweets", "name": "スイーツ・お菓子", "icon": "🍪" },
-  { "slug": "food", "name": "食品・グルメ", "icon": "🍜" },
-  { "slug": "drink", "name": "水・ドリンク", "icon": "☕" },
-  { "slug": "daily", "name": "日用品・消耗品", "icon": "🧴" },
-  { "slug": "beauty", "name": "美容・ヘルスケア", "icon": "✨" },
-  { "slug": "digital", "name": "デジタルギフト・楽券", "icon": "🎟️" },
-  { "slug": "other", "name": "その他", "icon": "📦" }
+  {
+    "slug": "sweets",
+    "name": "スイーツ・お菓子",
+    "icon": "🍪"
+  },
+  {
+    "slug": "food",
+    "name": "食品・グルメ",
+    "icon": "🍜"
+  },
+  {
+    "slug": "drink",
+    "name": "水・ドリンク",
+    "icon": "☕"
+  },
+  {
+    "slug": "daily",
+    "name": "日用品・消耗品",
+    "icon": "🧴"
+  },
+  {
+    "slug": "beauty",
+    "name": "美容・ヘルスケア",
+    "icon": "✨"
+  },
+  {
+    "slug": "gadget",
+    "name": "スマホ・ガジェット",
+    "icon": "📱"
+  },
+  {
+    "slug": "digital",
+    "name": "デジタルギフト・楽券",
+    "icon": "🎟️"
+  },
+  {
+    "slug": "other",
+    "name": "その他",
+    "icon": "📦"
+  }
 ]
