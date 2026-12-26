@@ -18,11 +18,12 @@
 
 件数は固定とし、日によって変動させません（2026-12-26決定）。
 
-- **既存商品の更新チェック**: **1日 20件（ローテーション）**
+- **既存商品の更新チェック**: **1日 10件（ローテーション）**
   - `status: "active"` の商品から `priceCheckedAt` が古い順に選定する。
-  - 100件規模なら約5日で全件1周でき、お買い物マラソン・スーパーSALE前の価格／送料／在庫切れ検知に間に合う。
-- **新規商品の調査・追加**: **1日 10件**
-  - 登録件数が少ないカテゴリ（例：`other`, `beauty`, `digital`）を優先的に補強し、カテゴリを分散させる。
+  - 100件規模なら約10日で全件1周でき、お買い物マラソン・スーパーSALE前の価格／送料／在庫切れ検知に間に合う。
+- **新規商品の調査・追加**: **1日 5件**
+  - 買いまわりで選びやすい食べ物・消耗品を中心にする: 5件中3件以上を `food` / `sweets` / `drink` / `daily` から選ぶ。
+  - `gadget` と `fashion` は各最大1件まで。安いUSBケーブルや靴下のような同一商品タイプばかりにならないよう、既に複数登録のあるタイプは原則追加せず、商品タイプを分散させる。
   - 品質基準は下げてまで件数を埋めない。条件を満たす候補が足りない場合は、不足分と理由を完了報告に記載する。
 
 ## 3. 商品選定ルール（新規追加・更新共通）
@@ -31,7 +32,7 @@
 - **価格帯**: 原則として **税込 1,000円〜2,000円**（スキーマ上の上限は 5,000円だが、カタログ方針は 1,000円〜2,000円帯）
 - **送料**: `freeShipping: true`（送料無料・メール便／ネコポス含む）
   - 楽天アフィリエイトの商品リンク作成画面で「送料別」と表示される場合は、タイトルに「送料無料」と書かれていても除外する。
-- **ショップ重複禁止**: `shopId` は `src/data/items/*.json` 全体で **一意** にする。
+- **ショップ重複は許容**: 同一ショップでも異なる商品なら登録してよい（2026-12-26変更）。ただし1日の新規追加で同一ショップは最大1件までとし、既存と同ショップの場合は商品タイプの異なるものを選ぶ。同一商品（同一 `id`）の重複登録は禁止。
 - **商品画像**: 楽天公式サムネイルの直接URL（`https://thumbnail.image.rakuten.co.jp/...`）を使用する。
   - 楽天アフィリエイトの商品リンク作成画面から `https://hbb.afl.rakuten.co.jp/hgb/...` を取得した場合は、クエリパラメータ `pc=` の値（URLデコード済み）を抽出して保存する（`hbb.afl.rakuten.co.jp` は Private DNS や広告ブロッカーで画像がブロックされやすいため、`<img>` には使用しない）。
   - `default_image.gif` や画像利用不可の商品は除外する。
@@ -54,7 +55,7 @@
 | `freeShipping` | boolean | ○ | 運用基準は `true` |
 | `category` | enum | ○ | `sweets` / `food` / `drink` / `daily` / `beauty` / `fashion`（靴下・ハンカチ・エコバッグ等の衣類・ファッション小物） / `gadget`（スマホ周辺機器・充電器・フィルム等） / `digital`（楽券・eギフト専用） / `other` |
 | `tags` | string[] | ○ | 検索・絞り込み用タグ（例: `["1000円ポッキリ", "メール便"]`） |
-| `shopId` | string | ○ | `item.rakuten.co.jp/<shopId>/<itemCode>/` の `<shopId>`。全件ユニーク |
+| `shopId` | string | ○ | `item.rakuten.co.jp/<shopId>/<itemCode>/` の `<shopId>`。同一ショップの複数登録可（異なる商品に限る） |
 | `shopName` | string | ○ | 楽天市場上のショップ名 |
 | `shopUrl` | url | △ | `https://www.rakuten.co.jp/<shopId>/` |
 | `affiliateUrl` | url | ○ | 楽天アフィリエイトの `hb.afl.rakuten.co.jp` リンク |
@@ -151,8 +152,7 @@ for fp in sorted(Path("src/data/items").glob("*.json")):
     assert d["id"] == fp.stem, f"{fp.name}: id mismatch ({d['id']})"
     assert d["id"] not in seen_ids, f"duplicate id: {d['id']}"
     seen_ids.add(d["id"])
-    assert d["shopId"] not in seen_shops, f"duplicate shopId {d['shopId']}: {seen_shops[d['shopId']]} & {fp.name}"
-    seen_shops[d["shopId"]] = fp.name
+    seen_shops[d["shopId"]] = fp.name  # 同一ショップの複数登録は許容（異なる商品）
     assert isinstance(d["price"], int) and 1000 <= d["price"] <= 5000, f"{fp.name}: invalid price {d['price']}"
     assert d["category"] in valid_cats, f"{fp.name}: invalid category {d['category']}"
     assert d["status"] in {"active", "archived"}, f"{fp.name}: invalid status {d['status']}"
