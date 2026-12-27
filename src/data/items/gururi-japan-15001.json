@@ -1,0 +1,37 @@
+{
+  "id": "gururi-japan-15001",
+  "title": "選べる鹿児島ラーメン 豚骨醤油 4食セット（棒麺・スープ付）",
+  "price": 1000,
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "1000円ポッキリ",
+    "ラーメン",
+    "送料無料"
+  ],
+  "shopId": "gururi-japan",
+  "shopName": "かごしまぐるり 楽天市場店",
+  "shopUrl": "https://www.rakuten.co.jp/gururi-japan",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b8b07c4.1a587c1d.5b8b07c5.a57899c0/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fgururi-japan%2F15001%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hPNAYk",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/gururi-japan/cabinet/07333964/11015965/imgrc0127625718.jpg?_ex=240x240",
+  "commissionRate": 20.0,
+  "summary": "鹿児島ラーメン豚骨醤油4食（棒麺75g×2袋・スープ等）。レビュー33件・4.24点。",
+  "unitPrice": "1食あたり250円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "ご当地棒ラーメン相場（200〜350円/食）の標準域・送料無料"
+  },
+  "verdict": "1,000円ポッキリで4食。常温ストックできて買いまわりの店舗数調整に使いやすい。",
+  "score": 80,
+  "scoreBreakdown": {
+    "costPerformance": 22,
+    "efficiency": 25,
+    "review": 12,
+    "practicality": 13,
+    "bonus": 8
+  },
+  "addedAt": "2026-12-27",
+  "priceCheckedAt": "2026-12-27",
+  "status": "active"
+}
