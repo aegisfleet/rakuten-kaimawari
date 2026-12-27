@@ -1,0 +1,38 @@
+{
+  "id": "buono-buono-10000900",
+  "title": "北海道ラーメン 生麺 5種食べ比べ 5食セット（旭川・札幌等）",
+  "price": 1080,
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "ラーメン",
+    "生麺",
+    "食べ比べ",
+    "送料無料"
+  ],
+  "shopId": "buono-buono",
+  "shopName": "北海道産直グルメ ぼーの",
+  "shopUrl": "https://www.rakuten.co.jp/buono-buono",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/56f633f9.b4f25fc6.56f633fa.3bdb8b19/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fbuono-buono%2F10000900%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/h5e9p1",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/buono-buono/cabinet/samune/10000900_np.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "北海道生ラーメン5種食べ比べ5食セット。レビュー13,843件・4.48点。",
+  "unitPrice": "1食あたり216円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "生麺タイプのご当地ラーメン相場（250〜400円/食）より安め・送料無料"
+  },
+  "verdict": "レビュー1.3万件超の定番。5種食べ比べで飽きず、1食216円は生麺として安い。",
+  "score": 83,
+  "scoreBreakdown": {
+    "costPerformance": 24,
+    "efficiency": 24,
+    "review": 19,
+    "practicality": 13,
+    "bonus": 3
+  },
+  "addedAt": "2026-12-27",
+  "priceCheckedAt": "2026-12-27",
+  "status": "active"
+}
