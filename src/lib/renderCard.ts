@@ -13,15 +13,15 @@ export function escapeHtml(str: string): string {
 
 export function getScoreBadgeClasses(score: number): string {
   if (score >= 85) {
-    return 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950';
+    return 'bg-emerald-600 text-white';
   }
   if (score >= 80) {
-    return 'bg-blue-600 text-white dark:bg-blue-500 dark:text-white';
+    return 'bg-blue-600 text-white';
   }
   if (score >= 70) {
-    return 'bg-amber-500 text-white dark:bg-amber-400 dark:text-zinc-950';
+    return 'bg-amber-600 text-white';
   }
-  return 'bg-stone-600 text-white dark:bg-zinc-600 dark:text-zinc-100';
+  return 'bg-stone-600 text-white dark:bg-zinc-600';
 }
 
 export function getPriceBenchmarkMeta(verdict: PriceBenchmarkVerdict): {
