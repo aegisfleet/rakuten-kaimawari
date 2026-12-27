@@ -1,5 +1,6 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { getScoreBadgeClasses } from '../lib/renderCard';
 import ShopCounter from '../components/ShopCounter.astro';
 import Icon from '../components/Icon.astro';
 
@@ -42,25 +43,25 @@ const scoringAxes = [
 const tiers = [
   {
     range: '85〜100点',
-    badge: 'bg-emerald-600 text-white dark:bg-emerald-500 dark:text-zinc-950',
+    badge: getScoreBadgeClasses(90),
     title: '厳選おすすめ',
     desc: '実質単価・実績・使いやすさのすべてが高水準。迷ったら優先して候補に入れたい定番品。',
   },
   {
     range: '80〜84点',
-    badge: 'bg-blue-600 text-white dark:bg-blue-500 dark:text-white',
+    badge: getScoreBadgeClasses(82),
     title: 'かなりお買い得',
     desc: '買いまわり効率とコスパが優秀で、あと数店舗埋めたいときに頼りになる商品。',
   },
   {
     range: '70〜79点',
-    badge: 'bg-amber-500 text-white dark:bg-amber-400 dark:text-zinc-950',
+    badge: getScoreBadgeClasses(75),
     title: '用途が合えば◎',
     desc: '好みや利用シーン（ギフト・お試し・特定ジャンル）に合致するなら満足度が高い商品。',
   },
   {
     range: '〜69点',
-    badge: 'bg-stone-600 text-white dark:bg-zinc-600 dark:text-zinc-100',
+    badge: getScoreBadgeClasses(60),
     title: '参考掲載',
     desc: '価格変動や代替品との比較を意識して検討したい商品。',
   },
