@@ -1,7 +1,7 @@
 {
   "id": "morigen-alla-085",
   "title": "日本食研 食研カレー 200g×4袋（レトルトカレー）",
-  "price": 1100,
+  "price": 1000,
   "freeShipping": true,
   "category": "food",
   "tags": [
@@ -17,12 +17,12 @@
   "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/morigen/cabinet/syouhin/alla/alla-085_rank3y.jpg?_ex=240x240",
   "commissionRate": 4.0,
   "summary": "業務用で定評のある日本食研のレトルトカレー4袋セット。レビュー4,100件超の定番ストック飯。",
-  "unitPrice": "1袋あたり275円",
+  "unitPrice": "1袋あたり250円",
   "priceBenchmark": {
     "verdict": "average",
     "reference": "スーパーの中価格帯レトルトカレー（200〜300円/袋）とほぼ同等"
   },
-  "verdict": "1袋275円で本格的な欧風カレーが手軽に楽しめる。1,100円と買いまわり条件を最小コストで満たせる優秀枠。",
+  "verdict": "1袋250円で本格的な欧風カレーが手軽に楽しめる。1,000円ポッキリで買いまわり条件を最小コストで満たせる優秀枠。",
   "score": 81,
   "scoreBreakdown": {
     "costPerformance": 23,
@@ -32,6 +32,6 @@
     "bonus": 4
   },
   "addedAt": "2026-12-25",
-  "priceCheckedAt": "2026-12-25",
+  "priceCheckedAt": "2026-12-27",
   "status": "active"
 }
