@@ -42,6 +42,12 @@
 - 税込2,000円超・送料無料外れ・販売終了／在庫切れになった場合は、ファイルを削除せず **`"status": "archived"`** に更新し、`priceCheckedAt` を当日の日付にする（変更理由を `verdict` または PR 本文に記載）。
 - 確認できたアクティブ商品は、変更の有無にかかわらず `priceCheckedAt` を当日の日付（`YYYY-MM-DD`）へ更新する。
 
+### 価格履歴（過去最高・過去最低・現在）の蓄積
+- 各商品に `priceHighest` / `priceHighestAt`（過去最高価格とその確認日）、`priceLowest` / `priceLowestAt`（過去最低価格とその確認日）を持ち、現在の価格は `price` が表す（2026-12-28導入）。
+- 新規追加時は最高・最低とも登録価格で初期化し、確認日は登録日にする。
+- 更新チェックで価格が変わっていたら `price` を新しい価格へ更新し、最高を超えたら `priceHighest` と `priceHighestAt`、最低を下回ったら `priceLowest` と `priceLowestAt` を当日の日付で更新する。同額の場合は最高・最低・その日付を変更しない。
+- 2,000円超で archived 化する場合も、確認した価格を `price` と最高・最低へ反映してから archived 化する（スキーマ上限5,000円を超える価格の場合は `price` は据え置き、`priceHighest` のみ更新する）。
+
 ## 4. JSONスキーマとファイル命名規則
 
 - **ファイル名**: `src/data/items/<shopId>-<itemCode>.json`
@@ -51,7 +57,9 @@
 | --- | --- | :---: | --- |
 | `id` | string | ○ | `<shopId>-<itemCode>` |
 | `title` | string | ○ | 読みやすく整理した商品名（過度な装飾ワードを削る） |
-| `price` | int | ○ | 税込価格（運用基準: `1000`〜`2000`、Zod制約: `1000`〜`5000`） |
+| `price` | int | ○ | 現在の税込価格（運用基準: `1000`〜`2000`、Zod制約: `1000`〜`5000`） |
+| `priceHighest` / `priceHighestAt` | int / string | △ | 過去最高価格とその確認日（新規追加時は登録価格・登録日で初期化） |
+| `priceLowest` / `priceLowestAt` | int / string | △ | 過去最低価格とその確認日（新規追加時は登録価格・登録日で初期化） |
 | `freeShipping` | boolean | ○ | 運用基準は `true` |
 | `category` | enum | ○ | `sweets` / `food` / `drink` / `daily` / `beauty` / `fashion`（靴下・ハンカチ・エコバッグ等の衣類・ファッション小物） / `gadget`（スマホ周辺機器・充電器・フィルム等） / `digital`（楽券・eギフト専用） / `other` |
 | `tags` | string[] | ○ | 検索・絞り込み用タグ（例: `["1000円ポッキリ", "メール便"]`） |
@@ -78,6 +86,10 @@
   "id": "maruiwa-m01",
   "title": "マルイワ食品 ふりかけ 5種類セット（個包装・メール便）",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "food",
   "tags": ["1000円ポッキリ", "メール便", "ふりかけ"],
@@ -157,6 +169,8 @@ for fp in sorted(Path("src/data/items").glob("*.json")):
     assert d["category"] in valid_cats, f"{fp.name}: invalid category {d['category']}"
     assert d["status"] in {"active", "archived"}, f"{fp.name}: invalid status {d['status']}"
     assert re.fullmatch(r"\d{4}-\d{2}-\d{2}", d["priceCheckedAt"]), f"{fp.name}: invalid date"
+    if d.get("priceHighest") is not None and d.get("priceLowest") is not None:
+        assert d["priceLowest"] <= d["price"] <= d["priceHighest"], f"{fp.name}: price history inconsistent"
     bd = d["scoreBreakdown"]
     for k, mx in limits.items():
         assert isinstance(bd.get(k), (int, float)) and 0 <= bd[k] <= mx, f"{fp.name}: invalid {k}"

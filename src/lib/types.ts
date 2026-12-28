@@ -28,6 +28,10 @@ export interface CatalogItem {
   id: string;
   title: string;
   price: number;
+  priceHighest?: number;
+  priceHighestAt?: string;
+  priceLowest?: number;
+  priceLowestAt?: string;
   freeShipping: boolean;
   category: CategorySlug;
   tags: string[];

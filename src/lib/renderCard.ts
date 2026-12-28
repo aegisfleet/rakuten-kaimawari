@@ -50,6 +50,30 @@ export function getPriceBenchmarkMeta(verdict: PriceBenchmarkVerdict): {
   }
 }
 
+
+export function getPriceHistoryMeta(item: {
+  price: number;
+  priceHighest?: number;
+  priceLowest?: number;
+}): { label: string; badgeClass: string } | null {
+  const { price, priceHighest, priceLowest } = item;
+  if (priceHighest == null || priceLowest == null || priceHighest <= priceLowest) {
+    return null;
+  }
+  if (price <= priceLowest) {
+    return {
+      label: '過去最安値',
+      badgeClass:
+        'bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30',
+    };
+  }
+  return {
+    label: `最安 ¥${priceLowest.toLocaleString('ja-JP')}`,
+    badgeClass:
+      'bg-surface-subtle text-ink-muted border-border',
+  };
+}
+
 export interface RenderCardOptions {
   base: string;
   categories: CategoryInfo[];
@@ -166,6 +190,12 @@ export function renderItemCardHtml(item: CatalogItem, opts: RenderCardOptions): 
             })()
           : ''
       }
+      ${(() => {
+        const ph = getPriceHistoryMeta(item);
+        return ph
+          ? `<span class="text-[10px] font-bold px-1.5 py-0.5 rounded-md border ${ph.badgeClass}">${ph.label}</span>`
+          : '';
+      })()}
     </div>
     ${
       item.priceBenchmark

@@ -2,6 +2,10 @@
   "id": "mk-mart2-gumitzel-sale5",
   "title": "アミュード 即席スープ 3種91袋（オニオン・中華・わかめ）",
   "price": 1100,
+  "priceHighest": 1100,
+  "priceHighestAt": "2026-12-26",
+  "priceLowest": 1100,
+  "priceLowestAt": "2026-12-26",
   "freeShipping": true,
   "category": "food",
   "tags": [

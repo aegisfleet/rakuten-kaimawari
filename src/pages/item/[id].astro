@@ -193,6 +193,46 @@ const breakdownRows = [
           )}
         </div>
 
+
+        {(item.priceHighest != null || item.priceLowest != null) && (
+          <div class="bg-surface-subtle border border-border rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center gap-2 flex-wrap">
+              <span class="text-[11px] font-bold text-ink-muted">価格の推移（当サイト確認分）</span>
+              {item.priceHighest != null && item.priceLowest != null && item.priceHighest > item.priceLowest && item.price <= item.priceLowest && (
+                <span class="text-[11px] font-bold px-2 py-0.5 rounded-md border bg-rose-50 text-rose-700 border-rose-200 dark:bg-rose-500/15 dark:text-rose-300 dark:border-rose-500/30">
+                  現在が過去最安値
+                </span>
+              )}
+            </div>
+            <div class="grid grid-cols-3 gap-2 text-center">
+              <div class="bg-surface rounded-lg border border-border py-2 px-1">
+                <p class="text-[10px] font-bold text-ink-subtle">過去最高価格</p>
+                <p class="text-sm sm:text-base font-extrabold text-ink tabular-nums">
+                  {item.priceHighest != null ? `¥${item.priceHighest.toLocaleString('ja-JP')}` : '—'}
+                </p>
+                {item.priceHighestAt && <p class="text-[10px] text-ink-subtle tabular-nums">{item.priceHighestAt} 確認</p>}
+              </div>
+              <div class="bg-surface rounded-lg border border-border py-2 px-1">
+                <p class="text-[10px] font-bold text-ink-subtle">現在の価格</p>
+                <p class="text-sm sm:text-base font-extrabold text-brand-text tabular-nums">
+                  ¥{item.price.toLocaleString('ja-JP')}
+                </p>
+                <p class="text-[10px] text-ink-subtle tabular-nums">{item.priceCheckedAt} 確認</p>
+              </div>
+              <div class="bg-surface rounded-lg border border-border py-2 px-1">
+                <p class="text-[10px] font-bold text-ink-subtle">過去最低価格</p>
+                <p class="text-sm sm:text-base font-extrabold text-ink tabular-nums">
+                  {item.priceLowest != null ? `¥${item.priceLowest.toLocaleString('ja-JP')}` : '—'}
+                </p>
+                {item.priceLowestAt && <p class="text-[10px] text-ink-subtle tabular-nums">{item.priceLowestAt} 確認</p>}
+              </div>
+            </div>
+            <p class="text-[10px] text-ink-subtle">
+              ※当サイトが日次確認で観測した価格の最高・最低です。セール等で一時的に下がった価格を含みます
+            </p>
+          </div>
+        )}
+
         {item.priceBenchmark && benchmarkMeta && (
           <div class="bg-surface-subtle border border-border rounded-xl p-3.5 space-y-1.5">
             <div class="flex items-center gap-2 flex-wrap">

@@ -2,6 +2,10 @@
   "id": "qgift-kurohama-07np",
   "title": "博多長浜豚骨ラーメン 黒浜 6人前 選べるラーメンセット",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "food",
   "tags": [

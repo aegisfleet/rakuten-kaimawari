@@ -21,6 +21,10 @@ const items = defineCollection({
     id: z.string().min(1),
     title: z.string().min(1),
     price: z.number().int().min(1000).max(5000),
+    priceHighest: z.number().int().min(1).max(100000).optional(),
+    priceHighestAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
+    priceLowest: z.number().int().min(1).max(100000).optional(),
+    priceLowestAt: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).optional(),
     freeShipping: z.boolean(),
     category: z.enum([
       'sweets',

@@ -2,6 +2,10 @@
   "id": "maruiwa-m01",
   "title": "マルイワ食品 ふりかけ 5種類セット（個包装・メール便）",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "food",
   "tags": [

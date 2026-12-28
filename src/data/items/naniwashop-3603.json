@@ -2,6 +2,10 @@
   "id": "naniwashop-3603",
   "title": "飲むおだし 30袋（国産・個包装・ノンカフェイン）",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "food",
   "tags": [
