@@ -1,0 +1,37 @@
+{
+  "id": "hamaotome-232002",
+  "title": "浜乙女 ふりかけ詰め合わせ お試し5種類セット",
+  "price": 1000,
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "1000円ポッキリ",
+    "ふりかけ",
+    "お試し"
+  ],
+  "shopId": "hamaotome",
+  "shopName": "浜乙女 楽天市場店",
+  "shopUrl": "https://www.rakuten.co.jp/hamaotome/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b93cb5b.b3beeded.5b93cb5d.598dfc81/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fhamaotome%2F232002%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hP1sjF",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/hamaotome/cabinet/11128152/11871997/imgrc0115982510.jpg?_ex=240x240",
+  "commissionRate": 20.0,
+  "summary": "5種類各1袋（17g・20g・40g・35g・45g）のお試し詰め合わせ。レビュー9件・評価4.56、送料無料1,000円。",
+  "unitPrice": "1袋あたり200円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパーのふりかけ1袋150〜250円程度と同等で、5種食べ比べできる点が利点"
+  },
+  "verdict": "1,000円ポッキリで店舗数を埋めやすい食品枠。レビュー件数は少ないが評価は高い。",
+  "score": 77,
+  "scoreBreakdown": {
+    "costPerformance": 21,
+    "efficiency": 25,
+    "review": 9,
+    "practicality": 14,
+    "bonus": 8
+  },
+  "addedAt": "2026-12-28",
+  "priceCheckedAt": "2026-12-28",
+  "status": "active"
+}

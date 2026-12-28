@@ -1,0 +1,37 @@
+{
+  "id": "sanpaku-wasanboncookie",
+  "title": "パティスリーSANPAKU キューブクッキー 21個入り（個包装・米粉使用）",
+  "price": 1600,
+  "freeShipping": true,
+  "category": "sweets",
+  "tags": [
+    "クッキー",
+    "個包装",
+    "米粉"
+  ],
+  "shopId": "sanpaku",
+  "shopName": "パティスリーSANPAKU",
+  "shopUrl": "https://www.rakuten.co.jp/sanpaku/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b93c94d.1998cb68.5b93c94e.abca32f7/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsanpaku%2Fwasanboncookie%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hRMrCa",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/sanpaku/cabinet/sam/k-cookei/09896999/imgrc0155002860.jpg?_ex=240x240",
+  "commissionRate": 20.0,
+  "summary": "苺・ショコラ・チーズ・きなこ・ピスタチオの5種から1種選べる21個入り個包装。レビュー453件・評価4.46。",
+  "unitPrice": "1個あたり約76円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "個包装クッキーは1個50〜100円程度が相場で、米粉使用の焼き菓子としては標準的"
+  },
+  "verdict": "個包装で配りやすく、お正月の手土産・おすそ分け向き。レビュー実績が厚い。",
+  "score": 77,
+  "scoreBreakdown": {
+    "costPerformance": 22,
+    "efficiency": 18,
+    "review": 17,
+    "practicality": 12,
+    "bonus": 8
+  },
+  "addedAt": "2026-12-28",
+  "priceCheckedAt": "2026-12-28",
+  "status": "active"
+}
