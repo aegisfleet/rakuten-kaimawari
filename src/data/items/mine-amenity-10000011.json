@@ -1,0 +1,37 @@
+{
+  "id": "mine-amenity-10000011",
+  "title": "入浴剤 詰め合わせ 30個セット（個包装・アソート・日本製）",
+  "price": 1298,
+  "freeShipping": true,
+  "category": "daily",
+  "tags": [
+    "入浴剤",
+    "個包装",
+    "プチギフト"
+  ],
+  "shopId": "mine-amenity",
+  "shopName": "ホテルアメニティ　マイン通販",
+  "shopUrl": "https://www.rakuten.co.jp/mine-amenity/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b93d352.ccc941ef.5b93d353.14d84bcd/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmine-amenity%2F10000011%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hgJ1xF",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/mine-amenity/cabinet/202512shohin/84040420-1.jpg?_ex=240x240",
+  "commissionRate": 3.0,
+  "summary": "20g×30個の個包装アソート入浴剤、日本製。レビュー356件・評価4.51、送料無料。",
+  "unitPrice": "1個あたり約43円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "ドラッグストアの個包装入浴剤は1個50〜100円程度が中心で、43円は安い側"
+  },
+  "verdict": "冬場に消費しやすく、ばらまき・プチギフトにも使える。単価の安さが魅力。",
+  "score": 81,
+  "scoreBreakdown": {
+    "costPerformance": 26,
+    "efficiency": 22,
+    "review": 17,
+    "practicality": 13,
+    "bonus": 3
+  },
+  "addedAt": "2026-12-28",
+  "priceCheckedAt": "2026-12-28",
+  "status": "active"
+}

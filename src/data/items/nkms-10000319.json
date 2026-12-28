@@ -1,0 +1,37 @@
+{
+  "id": "nkms-10000319",
+  "title": "ニチレイ レトルトカレー 5食セット（ビーフ・ポーク・チキン、ネコポス）",
+  "price": 1080,
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "レトルトカレー",
+    "ネコポス",
+    "常備食"
+  ],
+  "shopId": "nkms",
+  "shopName": "なかみせ　楽天市場店",
+  "shopUrl": "https://www.rakuten.co.jp/nkms/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b93c674.f4410c21.5b93c675.c14065ad/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnkms%2F10000319%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hgmtgl",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/nkms/cabinet/free_1637271608779.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "ビーフ（甘口・中辛・辛口）200g・ポーク／チキン180gの5食セット、総重量1,000g。レビュー48件・評価4.54、ネコポス送料無料。",
+  "unitPrice": "1食あたり216円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパーのレトルトカレーは1食200〜350円程度が中心で、送料無料で216円は安い側"
+  },
+  "verdict": "年末年始の常備食に便利な5食セット。1,000円台前半で店舗数を埋めやすく、味の食べ比べもできる。",
+  "score": 79,
+  "scoreBreakdown": {
+    "costPerformance": 24,
+    "efficiency": 24,
+    "review": 14,
+    "practicality": 14,
+    "bonus": 3
+  },
+  "addedAt": "2026-12-28",
+  "priceCheckedAt": "2026-12-28",
+  "status": "active"
+}

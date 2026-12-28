@@ -22,7 +22,7 @@
     "verdict": "cheaper",
     "reference": "店頭1,000円分と等価（割高ゼロ）＋買いまわりポイント還元分で実質割安"
   },
-  "verdict": "割高リスクゼロで1店舗稼げる買いまわりの最強枠。利用前に有効期限と対象店舗のみ確認推奨。",
+  "verdict": "割高リスクゼロで1店舗稼げる買いまわりの最強枠。利用前に有効期限と対象店舗のみ確認推奨。（2026-12-28確認: 商品ページが開けずショップトップへ転送されるため販売終了とみてarchived化）",
   "score": 92,
   "scoreBreakdown": {
     "costPerformance": 30,
@@ -32,6 +32,6 @@
     "bonus": 6
   },
   "addedAt": "2026-12-25",
-  "priceCheckedAt": "2026-12-25",
-  "status": "active"
+  "priceCheckedAt": "2026-12-28",
+  "status": "archived"
 }
