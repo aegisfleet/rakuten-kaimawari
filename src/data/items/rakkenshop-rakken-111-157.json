@@ -2,6 +2,10 @@
   "id": "rakkenshop-rakken-111-157",
   "title": "【楽券_eギフト】コメダ珈琲店 デジタルギフト 1,000円",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "digital",
   "tags": [

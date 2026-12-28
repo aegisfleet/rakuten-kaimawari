@@ -2,6 +2,10 @@
   "id": "marumifoods-shop-10000074",
   "title": "ミックスナッツ 訳あり 7種 500g",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "sweets",
   "tags": [

@@ -2,6 +2,10 @@
   "id": "anythingshop-roi-1011-0575",
   "title": "クロワッサン鯛焼き 4種詰め合わせ 個包装",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "sweets",
   "tags": [

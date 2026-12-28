@@ -2,6 +2,10 @@
   "id": "dainichi-corp-10000017-1000set",
   "title": "【サンサンスポンジ】お試し1000円セット（スポンジ1個＋固形食器用洗剤100g）",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "daily",
   "tags": [

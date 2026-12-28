@@ -2,6 +2,10 @@
   "id": "sosuke-10000082",
   "title": "山下屋荘介 国産ドライフルーツ お試し食べ比べ7種ミックス",
   "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-25",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-25",
   "freeShipping": true,
   "category": "sweets",
   "tags": [
