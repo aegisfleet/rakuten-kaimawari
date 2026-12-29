@@ -1,0 +1,41 @@
+{
+  "id": "saraya-cs-yashinomidishtrial",
+  "title": "サラヤ ヤシノミ キッチン初めてセット（食器洗剤500ml＋詰替1000ml）",
+  "price": 1234,
+  "priceHighest": 1234,
+  "priceHighestAt": "2026-12-29",
+  "priceLowest": 1234,
+  "priceLowestAt": "2026-12-29",
+  "freeShipping": true,
+  "category": "daily",
+  "tags": [
+    "食器洗剤",
+    "消耗品",
+    "詰替"
+  ],
+  "shopId": "saraya-cs",
+  "shopName": "サラヤ　楽天市場店",
+  "shopUrl": "https://www.rakuten.co.jp/saraya-cs/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b9eff04.afe1df84.5b9eff05.33532ebf/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fsaraya-cs%2Fyashinomidishtrial%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hPOSD2",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/saraya-cs/cabinet/thu/69920_main.jpg?_ex=240x240",
+  "commissionRate": 3.0,
+  "summary": "無香料・無着色の食器・野菜用洗剤、本体500ml＋詰替1000mlのセット。レビュー79件・評価4.59、送料無料1,234円。",
+  "unitPrice": "100mlあたり約82円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "ドラッグストアで本体と大容量詰替を揃える価格とほぼ同等で、送料無料で重い消耗品を補充できる"
+  },
+  "verdict": "毎日使う消耗品でムダ買いになりにくい。重い洗剤を送料無料で買える買いまわり向きの一品。",
+  "score": 74,
+  "scoreBreakdown": {
+    "costPerformance": 20,
+    "efficiency": 22,
+    "review": 13,
+    "practicality": 15,
+    "bonus": 4
+  },
+  "addedAt": "2026-12-29",
+  "priceCheckedAt": "2026-12-29",
+  "status": "active"
+}

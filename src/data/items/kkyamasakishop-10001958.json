@@ -1,0 +1,41 @@
+{
+  "id": "kkyamasakishop-10001958",
+  "title": "ホテイ やきとり缶詰セット 5缶（18種類から選択）",
+  "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2026-12-29",
+  "priceLowest": 1000,
+  "priceLowestAt": "2026-12-29",
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "1000円ポッキリ",
+    "缶詰",
+    "備蓄"
+  ],
+  "shopId": "kkyamasakishop",
+  "shopName": "ヤマサキオンラインストア",
+  "shopUrl": "https://www.rakuten.co.jp/kkyamasakishop/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b9ef0be.67eff77f.5b9ef0bf.82f5e478/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fkkyamasakishop%2F10001958%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hFgsjs",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/kkyamasakishop/cabinet/12323126/imgrc0170102282.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "18種類から選べるやきとり缶5缶セット（1缶約60〜75g、防災備蓄・非常食ステッカー付き）。レビュー28件・評価4.46、送料無料1,000円。",
+  "unitPrice": "1缶あたり200円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパー・ドラッグストアのやきとり缶は1缶150〜220円程度で、送料無料で種類を選べる点が利点"
+  },
+  "verdict": "常温保存できる備蓄食品で、1,000円ポッキリの店舗数調整にも使いやすい。レビュー件数は少なめ。",
+  "score": 77,
+  "scoreBreakdown": {
+    "costPerformance": 22,
+    "efficiency": 25,
+    "review": 11,
+    "practicality": 14,
+    "bonus": 5
+  },
+  "addedAt": "2026-12-29",
+  "priceCheckedAt": "2026-12-29",
+  "status": "active"
+}
