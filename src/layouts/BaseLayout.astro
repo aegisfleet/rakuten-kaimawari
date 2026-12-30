@@ -48,6 +48,25 @@ const isHome = pathname === `${base}/` || pathname === `${base}` || pathname ===
     <link rel="apple-touch-icon" sizes="180x180" href={`${base}/apple-touch-icon.png`} />
     <link rel="manifest" href={`${base}/site.webmanifest`} />
     <meta name="theme-color" content="#bf0000" />
+
+    {import.meta.env.PROD && (
+      <>
+        <!-- Google Analytics 4 -->
+        <script async src="https://www.googletagmanager.com/gtag/js?id=G-GN6W28M123"></script>
+        <script is:inline>
+          window.dataLayer = window.dataLayer || [];
+          function gtag() { dataLayer.push(arguments); }
+          gtag('js', new Date());
+          gtag('config', 'G-GN6W28M123', { send_page_view: false });
+          document.addEventListener('astro:page-load', () => {
+            gtag('event', 'page_view', {
+              page_location: window.location.href,
+              page_title: document.title,
+            });
+          });
+        </script>
+      </>
+    )}
     <link rel="alternate" type="text/plain" title="llms.txt" href={`${siteOrigin}${base}/llms.txt`} />
     <link rel="alternate" type="application/json" title="Catalog JSON" href={`${siteOrigin}${base}/items.json`} />
     {markdownUrl && (
