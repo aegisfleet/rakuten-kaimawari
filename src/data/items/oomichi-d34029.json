@@ -1,0 +1,41 @@
+{
+  "id": "oomichi-d34029",
+  "title": "カットわかめ 200g（チャック袋）",
+  "price": 1200,
+  "priceHighest": 1200,
+  "priceHighestAt": "2026-12-31",
+  "priceLowest": 1200,
+  "priceLowestAt": "2026-12-31",
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "乾物",
+    "常備食",
+    "チャック袋"
+  ],
+  "shopId": "oomichi",
+  "shopName": "大道貿易 楽天市場店",
+  "shopUrl": "https://www.rakuten.co.jp/oomichi",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5bb77c3d.712af6aa.5bb77c3e.2f96bae8/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Foomichi%2Fd34029%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hRDSxs",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/oomichi/cabinet/d34029_001.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "乾燥カットわかめ200gのチャック袋入り。味噌汁・スープ・酢の物などに少しずつ使える常備乾物。レビュー351件、送料無料表示を確認。",
+  "unitPrice": "100gあたり600円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパーの乾燥カットわかめ（50gで200〜300円程度、100g換算400〜600円）と同等水準・送料無料"
+  },
+  "verdict": "乾物で保存がきき、買いまわりの食品枠として無駄になりにくい。単価は相場並みで、容量を活かせる家庭向き。",
+  "score": 78,
+  "scoreBreakdown": {
+    "costPerformance": 22,
+    "efficiency": 23,
+    "review": 15,
+    "practicality": 14,
+    "bonus": 4
+  },
+  "addedAt": "2026-12-31",
+  "priceCheckedAt": "2026-12-31",
+  "status": "active"
+}
