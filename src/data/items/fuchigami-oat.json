@@ -1,0 +1,41 @@
+{
+  "id": "fuchigami-oat",
+  "title": "オーガニックオートミール 800g（有機オーツ麦・ロールドオーツ）",
+  "price": 1080,
+  "priceHighest": 1080,
+  "priceHighestAt": "2026-12-31",
+  "priceLowest": 1080,
+  "priceLowestAt": "2026-12-31",
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "メール便",
+    "オーガニック",
+    "朝食"
+  ],
+  "shopId": "fuchigami",
+  "shopName": "こめたつ 自然の蔵",
+  "shopUrl": "https://www.rakuten.co.jp/fuchigami",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5bb77e2f.df3a5cb0.5bb77e30.01d6d787/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ffuchigami%2Foat%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hPZf2U",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/fuchigami/cabinet/rakurip/point/oat800-p10.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "有機オーツ麦のロールドオートミール800g。朝食やおかゆ風などに使える。レビュー9,800件、メール便送料無料・ポイント10倍表示（1月5日23:59まで）を確認。",
+  "unitPrice": "100gあたり135円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "一般的なオートミール（500gで400〜600円程度、100g換算80〜120円）よりやや高めだが、有機表示と送料無料を加味すると妥当圏"
+  },
+  "verdict": "レビュー実績が非常に厚く、1,000円台前半で店舗数を埋めやすい。ポイント倍率の期間中は特にお得感がある。",
+  "score": 89,
+  "scoreBreakdown": {
+    "costPerformance": 24,
+    "efficiency": 24,
+    "review": 20,
+    "practicality": 14,
+    "bonus": 7
+  },
+  "addedAt": "2026-12-31",
+  "priceCheckedAt": "2026-12-31",
+  "status": "active"
+}
