@@ -6,7 +6,7 @@
   "priceHighestAt": "2026-12-25",
   "priceLowest": 1980,
   "priceLowestAt": "2026-12-25",
-  "freeShipping": true,
+  "freeShipping": false,
   "category": "food",
   "tags": [
     "パックご飯",
@@ -26,7 +26,7 @@
     "verdict": "higher",
     "reference": "スーパーのパックご飯（120〜160円/食）より割高。自宅配送・送料無料のまとめ買い枠"
   },
-  "verdict": "1食198円で備蓄・時短メシを補充できる安心の公式ショップ品。価格帯はやや高めだが実用性はトップクラス。",
+  "verdict": "1食198円で備蓄・時短メシを補充できる安心の公式ショップ品。価格帯はやや高めだが実用性はトップクラス。（2027-01-01確認: 単品では送料無料ではなく3,980円以上で送料無料のためarchived化）",
   "score": 72,
   "scoreBreakdown": {
     "costPerformance": 22,
@@ -36,6 +36,6 @@
     "bonus": 4
   },
   "addedAt": "2026-12-25",
-  "priceCheckedAt": "2026-12-26",
-  "status": "active"
+  "priceCheckedAt": "2027-01-01",
+  "status": "archived"
 }

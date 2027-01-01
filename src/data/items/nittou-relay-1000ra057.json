@@ -1,0 +1,42 @@
+{
+  "id": "nittou-relay-1000ra057",
+  "title": "スティック梅こんぶ茶 48本入（12本×4袋・メール便）",
+  "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2027-01-01",
+  "priceLowest": 1000,
+  "priceLowestAt": "2027-01-01",
+  "freeShipping": true,
+  "category": "drink",
+  "tags": [
+    "1000円ポッキリ",
+    "メール便",
+    "昆布茶",
+    "個包装"
+  ],
+  "shopId": "nittou-relay",
+  "shopName": "ニットーリレー創業90年昆布茶屋",
+  "shopUrl": "https://www.rakuten.co.jp/nittou-relay/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5bc330cf.70afb15b.5bc330d0.543a68cb/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fnittou-relay%2F1000ra057%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hPiXra",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/nittou-relay/cabinet/07199912/a057.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "梅こんぶ茶のスティックタイプ48本（12本×4袋）。お湯を注ぐだけで作れ、塩分補給にも使えるメール便商品。レビュー35件。",
+  "unitPrice": "1本あたり約21円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "市販のスティック昆布茶・梅昆布茶（30〜40円/本程度）と比べて安め"
+  },
+  "verdict": "単価は安く職場・自宅の常備飲料にしやすいが、レビュー件数は少なめ。昆布茶が好きな人向けの1,000円枠。",
+  "score": 76,
+  "scoreBreakdown": {
+    "costPerformance": 25,
+    "efficiency": 25,
+    "review": 10,
+    "practicality": 13,
+    "bonus": 3
+  },
+  "addedAt": "2027-01-01",
+  "priceCheckedAt": "2027-01-01",
+  "status": "active"
+}
