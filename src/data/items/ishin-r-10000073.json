@@ -1,15 +1,14 @@
 {
   "id": "ishin-r-10000073",
   "title": "DAIAD 3in1 マグネット充電ケーブル 7PIN（1m/2m選択可）",
-  "price": 1000,
-  "priceHighest": 1000,
-  "priceHighestAt": "2026-12-26",
+  "price": 1090,
+  "priceHighest": 1090,
+  "priceHighestAt": "2027-01-01",
   "priceLowest": 1000,
   "priceLowestAt": "2026-12-26",
   "freeShipping": true,
   "category": "gadget",
   "tags": [
-    "1000円ポッキリ",
     "マグネットケーブル",
     "急速充電"
   ],
@@ -21,7 +20,7 @@
   "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/ishin-r/cabinet/11869631/7p-01.jpg?_ex=240x240",
   "commissionRate": 5.0,
   "summary": "端子を付け替えられる540度回転のマグネット充電ケーブル。QC3.0急速充電・データ転送対応でレビュー370件。",
-  "unitPrice": "1セット1,000円",
+  "unitPrice": "1セット1,090円〜（選択肢により1,590円まで）",
   "priceBenchmark": {
     "verdict": "average",
     "reference": "ECの3in1マグネット充電ケーブル相場（800〜1,300円）の標準帯"
@@ -36,6 +35,6 @@
     "bonus": 4
   },
   "addedAt": "2026-12-26",
-  "priceCheckedAt": "2026-12-26",
+  "priceCheckedAt": "2027-01-01",
   "status": "active"
 }
