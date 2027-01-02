@@ -1,0 +1,42 @@
+{
+  "id": "toyosen-otameshiokonomi",
+  "title": "老舗のえびせん大袋 270g 8種類詰め合わせ（お試し・保存食）",
+  "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2027-01-02",
+  "priceLowest": 1000,
+  "priceLowestAt": "2027-01-02",
+  "freeShipping": true,
+  "category": "sweets",
+  "tags": [
+    "1000円ポッキリ",
+    "えびせん",
+    "せんべい",
+    "食べ比べ"
+  ],
+  "shopId": "toyosen",
+  "shopName": "えびせんべい本舗 川仁",
+  "shopUrl": "https://www.rakuten.co.jp/toyosen/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5bcf8447.75b48b00.5bcf8448.cbad3816/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Ftoyosen%2Fotameshiokonomi%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/h9WnMT",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/toyosen/cabinet/syouhin/otamesiokonomi/otamesi-main.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "8種類のえびせんを詰めた270gの大袋お試しセット。レビュー235件・4.72、日持ちする保存食としても使える。北海道・沖縄は追加送料の注記あり。",
+  "unitPrice": "100gあたり約370円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "えびせん大袋（270g前後で800〜1,200円程度）の標準帯。8種食べ比べと送料無料込みで平均評価"
+  },
+  "verdict": "大袋で家族や職場で分けやすく、8種の食べ比べも楽しめるお菓子枠。レビュー評価が高く1,000円ポッキリで埋めやすい。",
+  "score": 80,
+  "scoreBreakdown": {
+    "costPerformance": 24,
+    "efficiency": 25,
+    "review": 16,
+    "practicality": 12,
+    "bonus": 3
+  },
+  "addedAt": "2027-01-02",
+  "priceCheckedAt": "2027-01-02",
+  "status": "active"
+}

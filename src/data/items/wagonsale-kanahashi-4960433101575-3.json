@@ -1,0 +1,42 @@
+{
+  "id": "wagonsale-kanahashi-4960433101575-3",
+  "title": "湯宿めぐり 入浴剤30包セット（5種×6包・日本製）",
+  "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2027-01-02",
+  "priceLowest": 1000,
+  "priceLowestAt": "2027-01-02",
+  "freeShipping": true,
+  "category": "daily",
+  "tags": [
+    "1000円ポッキリ",
+    "入浴剤",
+    "詰め合わせ",
+    "日本製"
+  ],
+  "shopId": "wagonsale-kanahashi",
+  "shopName": "わごんせる金橋",
+  "shopUrl": "https://www.rakuten.co.jp/wagonsale-kanahashi/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b7877d2.5f62d3ad.5b7877d3.5edbfb5b/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fwagonsale-kanahashi%2F4960433101575-3%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hgVi8P",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/wagonsale-kanahashi/cabinet/nyuyoku/4900480080195-30p.jpg?_ex=240x240",
+  "commissionRate": 3.0,
+  "summary": "日本製入浴剤30包（5種×6包）の詰め合わせ。レビュー226件・4.32、エントリーでポイント10倍・7.5倍表示。沖縄・離島は送料無料対象外の注記あり。",
+  "unitPrice": "1包あたり約33円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "ドラッグストアの個包装入浴剤（50〜80円/包程度）より安く、5種詰め合わせで割安"
+  },
+  "verdict": "毎日使う消耗品で在庫が腐りにくく、1包33円は買いまわり枠として優秀。冬場のまとめ買いにも合う。",
+  "score": 82,
+  "scoreBreakdown": {
+    "costPerformance": 25,
+    "efficiency": 25,
+    "review": 14,
+    "practicality": 13,
+    "bonus": 5
+  },
+  "addedAt": "2027-01-02",
+  "priceCheckedAt": "2027-01-02",
+  "status": "active"
+}
