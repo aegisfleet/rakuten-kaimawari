@@ -1,0 +1,42 @@
+{
+  "id": "mk-mart2-nichirei-4set",
+  "title": "ニチレイ レストランユース ビーフカレー中辛 200g×3食（レトルト）",
+  "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2027-01-02",
+  "priceLowest": 1000,
+  "priceLowestAt": "2027-01-02",
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "1000円ポッキリ",
+    "レトルトカレー",
+    "常備食",
+    "メール便"
+  ],
+  "shopId": "mk-mart2",
+  "shopName": "生活雑貨のLic（リック）",
+  "shopUrl": "https://www.rakuten.co.jp/mk-mart2/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b78fb1b.1d39bd57.5b78fb1c.a5e2f5c3/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Fmk-mart2%2Fnichirei-4set%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hPoOjZ",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/mk-mart2/cabinet/imgrc0145238241.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "業務用レトルトのビーフカレー中辛200g×3食（最安条件、4食は1,200円）。レビュー239件・4.46、ポイント26.5倍の期間表示あり。常温保存・メール便。",
+  "unitPrice": "1食（200g）あたり約333円",
+  "priceBenchmark": {
+    "verdict": "average",
+    "reference": "スーパーのレトルトカレー（200gで250〜400円程度）の標準帯。業務用200gと送料無料込みで平均評価"
+  },
+  "verdict": "常備食・備蓄として消費しやすく、200gで食べ応えもある。ポイント倍率の期間表示が重なれば還元面でも強い食品枠。",
+  "score": 86,
+  "scoreBreakdown": {
+    "costPerformance": 24,
+    "efficiency": 25,
+    "review": 15,
+    "practicality": 14,
+    "bonus": 8
+  },
+  "addedAt": "2027-01-02",
+  "priceCheckedAt": "2027-01-02",
+  "status": "active"
+}

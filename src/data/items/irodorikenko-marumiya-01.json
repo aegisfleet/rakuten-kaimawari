@@ -1,0 +1,42 @@
+{
+  "id": "irodorikenko-marumiya-01",
+  "title": "丸美屋 ふりかけ全13種65袋アソート（各5袋・大容量）",
+  "price": 1000,
+  "priceHighest": 1000,
+  "priceHighestAt": "2027-01-02",
+  "priceLowest": 1000,
+  "priceLowestAt": "2027-01-02",
+  "freeShipping": true,
+  "category": "food",
+  "tags": [
+    "1000円ポッキリ",
+    "ふりかけ",
+    "大容量",
+    "食べ比べ"
+  ],
+  "shopId": "irodorikenko",
+  "shopName": "イロドリ健康百貨",
+  "shopUrl": "https://www.rakuten.co.jp/irodorikenko/",
+  "affiliateUrl": "https://hb.afl.rakuten.co.jp/ichiba/5b763901.acb021f2.5b763902.c7454444/?pc=https%3A%2F%2Fitem.rakuten.co.jp%2Firodorikenko%2Fmarumiya-01%2F&link_type=picttext&ut=eyJwYWdlIjoiaXRlbSIsInR5cGUiOiJwaWN0dGV4dCIsInNpemUiOiIyNDB4MjQwIiwibmFtIjoxLCJuYW1wIjoicmlnaHQiLCJjb20iOjEsImNvbXAiOiJkb3duIiwicHJpY2UiOjEsImJvciI6MSwiY29sIjoxLCJiYnRuIjoxLCJwcm9kIjowLCJhbXAiOmZhbHNlfQ%3D%3D",
+  "shortUrl": "https://a.r10.to/hYXs0H",
+  "imageUrl": "https://thumbnail.image.rakuten.co.jp/@0_mall/irodorikenko/cabinet/09836395/compass1688630265.jpg?_ex=240x240",
+  "commissionRate": 4.0,
+  "summary": "丸美屋ふりかけ13種×各5袋=65袋（各2.5g）の大容量アソート。レビュー28件・4.50、ポイント7.5倍表示。離島等は追加送料の注記あり。",
+  "unitPrice": "1袋あたり約15円",
+  "priceBenchmark": {
+    "verdict": "cheaper",
+    "reference": "スーパーの小袋ふりかけ（20〜30円/袋程度）より安く、13種アソートで割安"
+  },
+  "verdict": "お弁当・朝食で毎日消費でき、13種で飽きにくい。レビュー件数は少なめだが単価の安さが際立つ食品枠。",
+  "score": 80,
+  "scoreBreakdown": {
+    "costPerformance": 26,
+    "efficiency": 25,
+    "review": 11,
+    "practicality": 13,
+    "bonus": 5
+  },
+  "addedAt": "2027-01-02",
+  "priceCheckedAt": "2027-01-02",
+  "status": "active"
+}
